@@ -4,6 +4,8 @@ import { SequencerGrid } from './components/SequencerGrid';
 import { Knob } from './components/Knob';
 import { Fader } from './components/Fader';
 import { Visualizer } from './components/Visualizer';
+import { KeysModule } from './components/KeysModule';
+import type { Capture, KeysPatches } from './services/keysEngine';
 import { audioEngine } from './services/audioEngine';
 import { midiService } from './services/midiService';
 import { generatorService, GenMode, GenHarmonicMotion, GenContour, GenBass, GenDrums, KEYS, OCTAVE_RANGE, type GenKey, type OctaveShifts } from './services/earwormGenerator';
@@ -114,6 +116,8 @@ const App: React.FC = () => {
    * breakpoint, where the columns are laid out as they always were.
    */
   const [mobilePanel, setMobilePanel] = useState<'none' | 'song' | 'engine'>('none');
+  /** What the centre shows: the sequencer, or the piano module. */
+  const [centerView, setCenterView] = useState<'seq' | 'keys'>('seq');
   const [genHarmonicMotion, setGenHarmonicMotion] = useState<GenHarmonicMotion>('conjunct');
   const [genContour, setGenContour] = useState<GenContour>('arch');
   const [genBass, setGenBass] = useState<GenBass>('driving');
@@ -329,6 +333,37 @@ const App: React.FC = () => {
       setIsPlaying(false);
       setTimeout(() => setIsPlaying(true), 50);
     }
+  };
+
+  /**
+   * A take from the piano module becomes the song: the melody on the lead,
+   * the harmony voices on the pluck, the chords on the pad, the bass and the
+   * beat, with the sounds they were played on, so the sequencer plays back
+   * what was heard and every export works on it.
+   */
+  const handleKeysTake = (capture: Capture, patches: KeysPatches) => {
+    setIsPlaying(false);
+    setAllInstrumentParams((prev) => ({
+      ...prev, lead: { ...patches.keys }, pluck: { ...patches.keys }, pad: { ...patches.pad }, bass: { ...patches.bass },
+    }));
+    setTracks((prev) => prev.map((t) => {
+      if (t.notes !== undefined && (t.id === 'lead' || t.id === 'pluck' || t.id === 'pad' || t.id === 'bass')) {
+        return { ...t, notes: capture.notes[t.id] ?? [], isMuted: false, isSoloed: false, name: t.id === 'lead' ? 'LIVE KEYS' : t.id === 'pluck' ? 'LIVE VOICES' : t.name };
+      }
+      if (t.steps) return { ...t, steps: capture.steps[t.id] ?? Array.from({ length: capture.totalSteps }, () => ({ active: false, velocity: 0.7 })), isMuted: false, isSoloed: false };
+      return t;
+    }));
+    setTotalSteps(capture.totalSteps);
+    setBpm(capture.bpm);
+    setSongPlan(null);
+    setHookLocked(false);
+    setGenAnalysis(null);
+    setSongAutomation(null);
+    setLoadedSong('');
+    setCurrentTheme('Live take');
+    setCenterView('seq');
+    const chords = capture.chords.map((c) => c.name).join(' ');
+    setExportStatus(`Take: ${capture.totalSteps / 16} bars — ${chords.length > 80 ? chords.slice(0, 80) + '…' : chords}`);
   };
 
   const handleGenerateRitual = () => {
@@ -1152,9 +1187,35 @@ const App: React.FC = () => {
           </div>
         </aside>
 
-        {/* CENTRE — every track at once */}
+        {/* CENTRE — every track at once, or the piano */}
         <main className="flex min-w-0 flex-1 flex-col bg-zinc-950">
-          <div className="min-h-0 flex-1">
+          <div className="hidden h-7 shrink-0 items-stretch border-b border-zinc-800 bg-black lg:flex">
+            {([['seq', 'Sequencer'], ['keys', 'Keys · live harmony']] as const).map(([id, label]) => (
+              <button key={id} onClick={() => setCenterView(id)} aria-pressed={centerView === id}
+                className={`px-4 font-mono text-[9px] uppercase tracking-widest transition-colors ${
+                  centerView === id ? 'border-b-2 border-neon-cyan bg-zinc-900/60 text-neon-cyan' : 'text-zinc-600 hover:text-zinc-300'}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className={`min-h-0 flex-1 ${centerView === 'keys' ? '' : 'hidden'}`}>
+            <KeysModule
+              visible={centerView === 'keys'}
+              genKey={genKey}
+              onKeyChange={setGenKey}
+              mode={genMode}
+              onModeChange={setGenMode}
+              harmony={genHarmony}
+              onHarmonyChange={setGenHarmony}
+              bpm={bpm}
+              modeGroups={MODE_GROUPS}
+              instrumentParams={allInstrumentParams}
+              sequencerPlaying={isPlaying}
+              onClockStart={() => setIsPlaying(false)}
+              onSend={handleKeysTake}
+            />
+          </div>
+          <div className={`min-h-0 flex-1 ${centerView === 'seq' ? '' : 'hidden'}`}>
             <SequencerGrid
               tracks={tracks}
               currentStep={currentStep}
@@ -1416,24 +1477,37 @@ const App: React.FC = () => {
       */}
       <nav className="flex h-14 shrink-0 items-stretch border-t border-zinc-800 bg-black lg:hidden">
         {([
-          { id: 'none', label: 'Grid', hint: 'The sequencer' },
+          { id: 'grid', label: 'Grid', hint: 'The sequencer' },
+          { id: 'keys', label: 'Keys', hint: 'Play the piano; chords follow' },
           { id: 'song', label: 'Song', hint: 'Scale, key, structure, harmony' },
           { id: 'engine', label: 'Sound', hint: 'Synth parameters, mixer and effects' },
-        ] as const).map((tab) => (
+        ] as const).map((tab) => {
+          const active = tab.id === 'grid' ? mobilePanel === 'none' && centerView === 'seq'
+            : tab.id === 'keys' ? mobilePanel === 'none' && centerView === 'keys'
+              : mobilePanel === tab.id;
+          return (
           <button
             key={tab.id}
-            onClick={() => setMobilePanel(tab.id)}
-            aria-pressed={mobilePanel === tab.id}
+            onClick={() => {
+              if (tab.id === 'grid' || tab.id === 'keys') {
+                setMobilePanel('none');
+                setCenterView(tab.id === 'grid' ? 'seq' : 'keys');
+              } else {
+                setMobilePanel(tab.id);
+              }
+            }}
+            aria-pressed={active}
             title={tab.hint}
             className={`flex-1 font-mono text-[10px] uppercase tracking-widest transition-colors ${
-              mobilePanel === tab.id
+              active
                 ? 'border-t-2 border-neon-cyan bg-zinc-900/60 text-neon-cyan'
                 : 'text-zinc-600'
             }`}
           >
             {tab.label}
           </button>
-        ))}
+          );
+        })}
       </nav>
     </div>
   );

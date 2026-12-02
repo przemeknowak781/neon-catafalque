@@ -65,7 +65,7 @@ import {
  * dominant carries the same Eastern colour with one augmented second and
  * passes at 88%.
  */
-const MODES = {
+export const MODES = {
   aeolian: [0, 2, 3, 5, 7, 8, 10],        // Natural minor
   ionian: [0, 2, 4, 5, 7, 9, 11],         // Natural major
   dorian: [0, 2, 3, 5, 7, 9, 10],         // Minor with major 6
@@ -200,7 +200,7 @@ const DARKWAVE_LOOPS: readonly (readonly number[])[] = [
  * the palette it exists for: i - iv - V - bVI, where V is major because its
  * third is the leading tone.
  */
-const CHORD_PALETTES: Record<string, number[]> = {
+export const CHORD_PALETTES: Record<string, number[]> = {
   aeolian: [0, 2, 3, 4, 5, 6],
   // Ionian: everything but the diminished triad on the seventh.
   ionian: [0, 1, 2, 3, 4, 5],

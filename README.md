@@ -5,8 +5,8 @@
 **A darkwave sequencer that generates hooks against a written specification — and proves it did.**
 
 <sub>
-Twelve scales · twelve keys · seven song forms · eight progressions · thirty-two synth patches · two written songs<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 86 conformance checks · runs entirely in the browser, no server and no account
+Twelve scales · twelve keys · seven song forms · eight progressions · thirty-three synth patches · two written songs · a piano that harmonises what you play<br>
+Web Audio synthesis · a tape stage · MIDI and WAV export · 98 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   86 checks, 1944 generated songs
+...                                   98 checks, 1944 generated songs
 ```
 
 ---
@@ -70,7 +70,7 @@ something. The generator's own median is 3.31 bits.
 
 ## Sound
 
-Thirty-two synth patches. Three reconstruct documented instruments and say so:
+Thirty-three synth patches. Three reconstruct documented instruments and say so:
 
 - **Vox Humana** — the Polymoog 280A factory preset Gary Numan bought the
   instrument for, and the string part on *Cars* (1979). Chorused, near-still
@@ -97,6 +97,11 @@ second mode sits at about 6.27 times its first — and now puts its upper sine
 two octaves up instead, because in the song it doubles a melody over held
 chords. Its comment says which is physics and which is a choice.
 
+Neon Keys, the piano module's default, is original as well: a struck,
+decaying tone whose filter closes faster than its level falls, as the upper
+partials of a struck string do (Fletcher & Rossing, *The Physics of Musical
+Instruments*, ch. 12), and not a model of a piano.
+
 These are reconstructions from documented character, not samples and not A/B'd
 against the originals.
 
@@ -107,6 +112,10 @@ of why a worn recording sounds old rather than detuned. Measured on a test
 sine, 10 cents of wow set is 9.6 cents at the wow rate and 3 cents of flutter
 is 2.7. Off by default, and off means bypassed: renders of the existing presets
 null against the engine from before it at the renderer's own noise floor.
+The same holds for the held notes the piano added: four renders of four
+bars of Anemoia with each engine fall into the same clusters, and the
+closest old and new pair differs at -76.7 dB, as close as two renders of
+the old engine (-75.7 dB).
 
 Two smaller additions, both from the Juno-106 and both optional: an LFO delay
 (the vibrato fades in, 0-3 s, Roland's own range) and a per-patch voice count.
@@ -138,7 +147,7 @@ octaves.
 
 | bank | count | examples |
 |---|---|---|
-| Instrument patches | 32 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure |
+| Instrument patches | 33 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
 | Song presets | 8 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had |
 | Song forms | 7 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57) |
 | Progressions | 8 | Descent, Lift, Plagal Fall, Rocking, Relative, Turnaround, Royal Road, Auto |
@@ -253,6 +262,80 @@ Arousal predicted music-evoked nostalgia in Barrett et al. (2010). Nineteen
 checks of its own in `verify:earworm`, and the shared song checks, which
 both songs pass.
 
+## Keys: a piano that harmonises as you play
+
+**Keys** (a tab above the sequencer, or at the bottom on a phone) is a keyboard
+with a band behind it. Play a melody and a chord is chosen for it as you play:
+a pad holds the chord, a bass plays its root, and, if you ask, one or two
+harmony voices sit under each note. The chord, its Roman numeral, the
+progression so far and the chords the model would choose next are on screen,
+and any chord in the key can be tapped to play it now; the harmony carries on
+from there.
+
+Play it with the mouse or a finger (several at once, drag for a glissando,
+strike lower on a key for louder), the computer keyboard (A W S E D F T G Y H
+U J K, as in Ableton Live, Z/X for the octave, C/V for velocity), or a MIDI
+keyboard with a sustain pedal. Key, scale and progression style are shared
+with the generator, so a song generated afterwards is in the key you were
+playing in.
+
+**Without the clock** a chord changes when a note asks for it. **With it**
+(Play) the chords move on a harmonic rhythm of half a bar, a bar or two bars,
+with a motorik beat or a click and a bass in held notes, eighths, octaves or
+root-fifth. **Rec** records from the next bar line and **→ SEQ** puts the take
+into the sequencer — melody on the lead, voices on the pluck, chords on the
+pad, the bass and the beat, with the sounds they were played on — so MIDI and
+WAV export work on it.
+
+**How the chord is chosen.** The model is MySong's (Simon, Morris & Basu,
+*CHI* 2008): chords are the hidden states of a Markov chain, the melody heard
+over each is the observation, and one weight on the observation — their "jazz
+factor", the **Melody** knob here — trades "chords that very closely fit the
+input notes" against "good chord progressions". Two things differ, and the
+code says so. MySong runs Viterbi over a finished recording; a piano cannot
+wait, so each chord is the best one given the chord already sounding, with a
+grace window of an eighth note in which a note played on the downbeat can
+still correct the chord that downbeat was given. And MySong learned its
+tables from 298 lead sheets; these are written by hand, each from a source:
+
+| table | from |
+|---|---|
+| a note's fit to a chord | chord tones first, equally (earworm.md §6 groups root, third and fifth); the available tensions and avoid notes of chord-scale theory (Levine, *The Jazz Theory Book*, 1995) |
+| root motion | Meeùs, *Music Theory Online* 6(1), 2000: a fifth down, a third down and a second up are "dominant" progressions; preferred, not required, since rock harmony is less directional (earworm.md §3.2) |
+| chord frequency | earworm.md §3.2: I, IV, V, ♭VII and ♭VI common; ii and iii rare |
+| chords per mode | the generator's own palettes, plus borrowings when **Colour** is on: the major V in minor, ♭VII, iv and the secondary dominants in major |
+| pad voicing | the voicing that moves least (Tymoczko, *A Geometry of Music*, 2011), under the melody |
+
+Three or more notes struck together that spell a triad (or a triad and its
+seventh) are taken as the player's own chord, in the key or not. Between chord
+changes in a long slot, a note reached by step from a chord tone is a passing
+note and leaves the chord alone; only a clash moves it.
+
+**What it measures.** On the generator's own hooks, 192 of them across all
+twelve scales, played against the clock a chord a bar:
+
+| | |
+|---|---|
+| melody notes on beats 1 and 3 that are chord tones of the live chord | 98.0% (the chords the hooks were written over: 90.4%) |
+| hooks whose strong beats fit the live chords at least as well as their own | 96.9% |
+| bars whose live chord shares the root of the written one | 48.3% — a different harmonisation, not a worse one |
+| pad motion per chord change | median 3 semitones, 90th percentile 6 |
+| hand-played triads recognised, every chord of every mode, every key, every inversion | 100% |
+| decision time per note | median about 0.001 ms |
+
+*Ode to Joy* comes out I – IV – V – I and ends on the tonic; the G♯ in
+*Greensleeves* gets E major. All of it is in `npm run verify:earworm`.
+
+**Auto key** follows which seven notes you are playing, not which of them is
+home. The Krumhansl–Schmuckler algorithm (Krumhansl & Kessler's probe-tone
+profiles, *Psychological Review* 89(4), 1982) named the exact key of only
+7 of 32 Aeolian and Ionian leads from this generator — its melodies lean on
+the third, the fifth and the colour degrees by design, and correlation on
+melodies confuses relative and neighbouring keys (Temperley, *Music
+Perception* 17(1), 1999). The collection of seven notes, which is what
+decides the chords, it finds from eight bars of a generated lead in 71% of
+songs; the tonic is then wherever the Scale setting puts it.
+
 ## Holding a hook
 
 Found a melody worth keeping? **Hold** pins it. Generating again keeps it note
@@ -288,7 +371,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 86 conformance checks
+npm run verify:earworm   # the 98 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```
@@ -311,9 +394,11 @@ at.
 
 ## On phones
 
-The layout collapses to one column below 1024 px: the sequencer fills the
-screen, the two side panels become drawers behind a bottom tab bar, and
-transport and generate stay on the top bar where they are always reachable.
+The layout collapses to one column below 1024 px: the sequencer or the piano
+fills the screen, the two side panels become drawers behind a bottom tab bar,
+and transport and generate stay on the top bar where they are always
+reachable. The piano shows as many keys as fit at about 30 px each, and its
+less-used controls fold behind **More**.
 Knobs and faders use pointer events with pointer capture, so they work under a
 finger.
 
@@ -323,10 +408,15 @@ finger.
 services/
   earwormGenerator.ts   scales, chords, the hook search, arrangement rendering
   earwormAnalysis.ts    the measurement layer — contour, intervals, expectation
-  audioEngine.ts        synthesis, effect buses, mastering chain
+  audioEngine.ts        synthesis, effect buses, mastering chain, held notes for the piano
+  liveHarmony.ts        chords for a melody as it is played: the model, key finding, voicing
+  keysEngine.ts         the piano's band: pad, bass, voices, beat, clock and recording
   songScheduler.ts      one step-scheduling path, shared by transport and render
   offlineRender.ts      OfflineAudioContext rendering for export and measurement
   songExport.ts         MIDI and WAV writing, MIDI and preset reading
+components/
+  Piano.tsx             the playable keyboard
+  KeysModule.tsx        the piano module's screen
 songs/
   score.ts              what the written songs share: spelling, chords, pad, harmoniser
   anemoia.ts            the first written song: its score, harmony and tape moves

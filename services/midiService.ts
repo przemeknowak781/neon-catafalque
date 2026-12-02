@@ -3,10 +3,22 @@ import { audioEngine } from "./audioEngine";
 // Fix: InstrumentParams is the correct type exported from types.ts
 import { InstrumentParams } from "../types";
 
+/** A part of the app that wants the keyboard: the piano module, while it is open. */
+export interface MIDINoteListener {
+  noteOn: (midi: number, velocity: number) => void;
+  noteOff: (midi: number) => void;
+  sustain: (down: boolean) => void;
+}
+
 export class MIDIService {
   access: MIDIAccess | null = null;
   inputs: MIDIInput[] = [];
   onActivity: (() => void) | null = null;
+  /**
+   * When set, notes go here instead of to the lead synth, with their note-offs
+   * and the sustain pedal (CC 64), which the lead preview never needed.
+   */
+  listener: MIDINoteListener | null = null;
   // Fix: use InstrumentParams instead of non-existent SynthParams
   synthParams: InstrumentParams | null = null;
 
@@ -44,7 +56,21 @@ export class MIDIService {
     
     const [status, data1, data2] = data;
     const command = status & 0xf0;
-    
+
+    if (this.listener) {
+      // A note-on at velocity 0 is a note-off: the MIDI 1.0 specification allows
+      // it so a sender can stay in running status.
+      if (command === 0x90 && data2 > 0) {
+        this.onActivity?.();
+        this.listener.noteOn(data1, data2 / 127);
+      } else if (command === 0x80 || (command === 0x90 && data2 === 0)) {
+        this.listener.noteOff(data1);
+      } else if (command === 0xb0 && data1 === 64) {
+        this.listener.sustain(data2 >= 64);
+      }
+      return;
+    }
+
     // Note On
     if (command === 0x90 && data2 > 0) {
       this.onActivity?.();

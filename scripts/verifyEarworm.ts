@@ -28,6 +28,11 @@ import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
 } from '../services/arrangement';
 import { HARMONY_PRESETS, VOICE_LEADING_PRESETS } from '../services/harmonyPresets';
+import { MODES as GEN_MODES } from '../services/earwormGenerator';
+import {
+  LiveHarmonizer, chordVocabulary, collectionOf, estimateCollection, estimateKeyKS, harmonyVoices,
+  isChordTone, voiceChord, voiceDistance, type LiveChord,
+} from '../services/liveHarmony';
 
 const SCALE_INTERVALS: Record<GenMode, number[]> = {
   aeolian: [0, 2, 3, 5, 7, 8, 10],
@@ -1109,13 +1114,224 @@ for (const song of BUILT_IN_SONGS) {
     chorusOnsets.length > 0 && full / chorusOnsets.length >= 0.9, Math.round((100 * full) / Math.max(1, chorusOnsets.length)));
 }
 
-// --- report ----------------------------------------------------------------
+// --- live harmony ------------------------------------------------------------
+//
+// The piano module chooses chords for a melody while it is played
+// (services/liveHarmony.ts). These checks play it melodies whose harmony is
+// known — the generator's own hooks, over the chords they were written for,
+// and two tunes with textbook harmonisations — and measure what it does.
 
 const median = (xs: number[]): number => {
   if (!xs.length) return NaN;
   const s = [...xs].sort((x, y) => x - y);
   return s[Math.floor(s.length / 2)];
 };
+
+const LIVE_SEEDS = 16;
+const liveTimes: number[] = [];
+let liveRootAgree = 0;
+let liveBars = 0;
+let ksExact = 0;
+let keyTrials = 0;
+let strongTotal = 0;
+let strongLive = 0;
+let strongWritten = 0;
+const liveMoves: number[] = [];
+
+interface LiveNote { midi: number; step: number; len: number }
+
+/** Play notes against the clock in a harmonic rhythm; return the chord at each step. */
+function playLive(notes: LiveNote[], tonic: number, mode: GenMode, rhythm: 'half' | 'bar', bpm = 120, colour = true) {
+  const h = new LiveHarmonizer({ tonic, mode, rhythm, colour });
+  const sps = 60 / bpm / 4;
+  const slotSteps = rhythm === 'half' ? 8 : 16;
+  const end = Math.max(...notes.map((n) => n.step + n.len));
+  h.setClock(0, sps);
+  let next = 0;
+  const slotsUpTo = (step: number) => {
+    // A slot is decided a little before its downbeat, as the scheduler does.
+    while (next * slotSteps <= step) { h.slotStart(next, next * slotSteps * sps - 0.05); next++; }
+  };
+  for (const n of notes) {
+    slotsUpTo(n.step);
+    const t0 = performance.now();
+    h.noteOn(n.midi, 0.8, n.step * sps + 0.004);
+    liveTimes.push(performance.now() - t0);
+    h.noteOff(n.midi, (n.step + n.len) * sps - 0.01);
+  }
+  slotsUpTo(end - 1);
+  const events = h.history.filter((e) => e.step !== null);
+  const at = (step: number): LiveChord =>
+    [...events].reverse().find((e) => (e.step as number) <= step)?.chord ?? events[0].chord;
+  return { h, events, at };
+}
+
+for (const mode of ALL_MODES) {
+  const scale = GEN_MODES[mode] as readonly number[];
+  for (let seed = 1; seed <= LIVE_SEEDS; seed++) {
+    const key = KEYS[(seed * 5) % 12];
+    const result = generator.generate({
+      totalSteps: SONG_STEPS, mode, harmonicMotion: 'conjunct', contour: 'arch', rhythmDensity: 0.7,
+      entropy: 0.4, bassMode: 'driving', drumMode: 'four-floor', seed: seed * 7919 + ALL_MODES.indexOf(mode), key,
+    });
+    const offset = keyOffset(key);
+    const tonic = mod(offset, 12);
+    const hook = result.hook;
+    const notes: LiveNote[] = hook.map((n, i) => ({
+      midi: degreeToMidi(n.degree, scale, n.alteration) + 36 + offset,
+      step: n.step,
+      len: (hook[i + 1]?.step ?? 64) - n.step,
+    }));
+    const writtenOver = (bar: number) => {
+      const d = result.plan.chordLoop[bar % result.plan.chordLoop.length];
+      return [scale[d], scale[(d + 2) % 7], scale[(d + 4) % 7]].map((x) => mod(x + tonic, 12));
+    };
+    const { events, at } = playLive(notes, tonic, mode, 'bar', result.bpm);
+
+    // §6, read from the harmony's side: the notes on beats 1 and 3 should be
+    // chord tones of whatever chord is sounding under them.
+    const strong = notes.filter((n) => n.step % 8 === 0);
+    const liveHits = strong.filter((n) => isChordTone(n.midi, at(n.step))).length;
+    const writtenHits = strong.filter((n) => writtenOver(Math.floor(n.step / 16)).includes(mod(n.midi, 12))).length;
+    strongTotal += strong.length;
+    strongLive += liveHits;
+    strongWritten += writtenHits;
+    const live = liveHits / Math.max(1, strong.length);
+    const written = writtenHits / Math.max(1, strong.length);
+    record('live harmony: strong-beat melody notes fit the live chords as well as the chords they were written over', '§6', 0.95,
+      live >= written - 1e-9, Math.round(live * 100));
+    record('live harmony: 75% or more of strong-beat melody notes are chord tones', '§6', 0.9, live >= 0.75, Math.round(live * 100));
+
+    // One chord a bar means one change a bar, and at most one more for a clash.
+    let worst = 0;
+    for (let b = 0; b < 4; b++) {
+      const changes = events.filter((e) => (e.step as number) >= b * 16 && (e.step as number) < b * 16 + 16).length;
+      worst = Math.max(worst, changes);
+      liveBars++;
+      if (at(b * 16).root === writtenOver(b)[0]) liveRootAgree++;
+    }
+    record('live harmony: at most two chord changes in a bar', 'harmony', 1.0, worst <= 2, worst);
+
+    // The pad: smooth, and under the tune.
+    let prev: number[] = [];
+    let buried = 0;
+    let bigMoves = 0;
+    let rubs = 0;
+    for (const e of events) {
+      const inSlot = notes.filter((n) => n.step >= (e.step as number) && n.step < (e.step as number) + 16);
+      const low = Math.min(...(inSlot.length ? inSlot : notes).map((n) => n.midi));
+      const voicing = voiceChord(e.chord, prev, { floor: 45, ceiling: Math.min(69, low - 1), seventh: false, centre: 57 });
+      if (prev.length) {
+        const move = voiceDistance(voicing, prev);
+        liveMoves.push(move);
+        if (move > 7) bigMoves++;
+      }
+      if (Math.max(...voicing) >= low) buried++;
+      for (const n of inSlot) {
+        for (const v of harmonyVoices(n.midi, e.chord, voicing, 2)) {
+          const bad = !isChordTone(v, e.chord) || n.midi - v < 3 ||
+            [n.midi, ...voicing].some((x) => Math.abs(x - v) === 1 || Math.abs(x - v) === 13);
+          if (bad) rubs++;
+        }
+      }
+      prev = voicing;
+    }
+    record('live harmony: the pad never sits on or above the melody', 'texture', 1.0, buried === 0, buried);
+    record('live harmony: the pad moves 7 semitones or fewer per chord change', 'voice leading', 0.9, bigMoves === 0, bigMoves);
+    record('live harmony: harmony voices are chord tones under the melody, no semitone rubs', 'harmony', 1.0, rubs === 0, rubs);
+
+    // Auto key: the seven notes of the first eight bars of the generated lead.
+    const lead = result.tracks.find((t) => t.id === 'lead')?.notes ?? [];
+    const histogram = new Array<number>(12).fill(0);
+    for (const n of lead) if (n.startStep < 128) histogram[mod(noteToMidi(n.note), 12)] += n.duration;
+    if (histogram.some((x) => x > 0)) {
+      const found = estimateCollection(histogram);
+      record('live harmony: auto key finds the seven notes of a generated lead (8 bars)', 'key', 0.7,
+        found.root === collectionOf(tonic, mode), Math.round(found.coverage * 100));
+      if (mode === 'aeolian' || mode === 'ionian') {
+        keyTrials++;
+        const ks = estimateKeyKS(histogram);
+        if (ks.tonic === tonic && ks.minor === (mode === 'aeolian')) ksExact++;
+      }
+    }
+  }
+}
+
+// A triad played by hand: three notes 15 ms apart, in every inversion, in
+// every mode's palette and every key, after the tonic chord.
+{
+  let recognised = 0;
+  let trials = 0;
+  for (const mode of ALL_MODES) {
+    for (let tonic = 0; tonic < 12; tonic++) {
+      const vocabulary = chordVocabulary(tonic, mode, true);
+      for (const chord of vocabulary) {
+        for (let inversion = 0; inversion < 3; inversion++) {
+          const h = new LiveHarmonizer({ tonic, mode, rhythm: 'free', colour: true });
+          const home = vocabulary[0].pcs.map((pc, i) => 48 + pc + (i && pc < vocabulary[0].pcs[0] ? 12 : 0));
+          home.forEach((m, i) => h.noteOn(m, 0.8, i * 0.015));
+          home.forEach((m) => h.noteOff(m, 0.8));
+          const pcs = [...chord.pcs.slice(inversion), ...chord.pcs.slice(0, inversion)];
+          let m = 52 + mod(pcs[0] - 52, 12);
+          const midis: number[] = [];
+          for (const pc of pcs) { while (mod(m, 12) !== pc) m++; midis.push(m); m++; }
+          midis.forEach((x, i) => h.noteOn(x, 0.8, 1 + i * 0.015));
+          trials++;
+          if (h.current?.id === chord.id) recognised++;
+        }
+      }
+    }
+  }
+  record('live harmony: a triad played by hand is recognised, any inversion', 'harmony', 0.95, recognised / trials >= 0.95,
+    Math.round((1000 * recognised) / trials) / 10);
+}
+
+// Two tunes with textbook harmonisations.
+{
+  const p = (name: string, len: number) => ({ name, len });
+  // Beethoven's Ode to Joy (Symphony No. 9), D major, in crotchets.
+  const ode = [
+    p('F#4', 4), p('F#4', 4), p('G4', 4), p('A4', 4), p('A4', 4), p('G4', 4), p('F#4', 4), p('E4', 4),
+    p('D4', 4), p('D4', 4), p('E4', 4), p('F#4', 4), p('F#4', 6), p('E4', 2), p('E4', 8),
+    p('F#4', 4), p('F#4', 4), p('G4', 4), p('A4', 4), p('A4', 4), p('G4', 4), p('F#4', 4), p('E4', 4),
+    p('D4', 4), p('D4', 4), p('E4', 4), p('F#4', 4), p('E4', 6), p('D4', 2), p('D4', 8),
+  ];
+  const toNotes = (tune: { name: string; len: number }[]) => {
+    let step = 0;
+    return tune.map((n) => { const out = { midi: midiOf(n.name), step, len: n.len }; step += n.len; return out; });
+  };
+  const odeNotes = toNotes(ode);
+  const odeRun = playLive(odeNotes, 2, 'ionian', 'bar');
+  const last = odeRun.at(odeNotes[odeNotes.length - 1].step);
+  const primary = odeRun.events.every((e) => [2, 7, 9].includes(e.chord.root) && e.chord.quality === 'maj');
+  record('live harmony: Ode to Joy ends on its tonic', 'reference', 1.0, last.root === 2 && last.quality === 'maj');
+  record('live harmony: Ode to Joy is harmonised with I, IV and V alone', 'reference', 1.0, primary);
+
+  // Greensleeves' opening, A minor: the raised seventh, G sharp, is the third
+  // of the major dominant, and with borrowed chords on it should get one.
+  const greensleeves = toNotes([
+    p('A4', 4), p('C5', 8), p('D5', 4), p('E5', 6), p('F5', 2), p('E5', 4), p('D5', 8), p('B4', 4),
+    p('G4', 6), p('A4', 2), p('B4', 4), p('C5', 8), p('A4', 4), p('A4', 6), p('G#4', 2), p('A4', 4),
+    p('B4', 8), p('G#4', 4), p('E4', 8),
+  ]);
+  const gs = playLive(greensleeves, 9, 'aeolian', 'half');
+  const sharp = greensleeves.filter((n) => mod(n.midi, 12) === 8 && n.step % 4 === 0);
+  record('live harmony: a raised leading tone on the beat gets the major dominant', 'reference', 1.0,
+    sharp.length > 0 && sharp.every((n) => { const c = gs.at(n.step); return c.root === 4 && c.quality === 'maj'; }));
+}
+
+record('live harmony: a decision takes under 2 ms', 'latency', 0.99, liveTimes.filter((t) => t < 2).length / liveTimes.length >= 0.99,
+  Math.round(median(liveTimes) * 10000) / 10000);
+
+console.log('\nlive harmony, measured rather than checked:');
+console.log(`  melody notes on beats 1 and 3 that are chord tones: live ${(100 * strongLive / strongTotal).toFixed(1)}%, the chords they were written over ${(100 * strongWritten / strongTotal).toFixed(1)}% (${strongTotal} notes)`);
+console.log(`  bars whose live chord shares the root of the chord the hook was written over: ${(100 * liveRootAgree / liveBars).toFixed(1)}% of ${liveBars}`);
+console.log(`  Krumhansl-Schmuckler, the published algorithm, naming the exact key of an Aeolian or Ionian lead: ${ksExact} of ${keyTrials}`);
+console.log(`  pad motion per chord change, semitones: median ${median(liveMoves)}, 90th percentile ${[...liveMoves].sort((a, b) => a - b)[Math.floor(liveMoves.length * 0.9)]}`);
+console.log(`  decision time per note: median ${median(liveTimes).toFixed(4)} ms, max ${Math.max(...liveTimes).toFixed(3)} ms`);
+
+// --- report ----------------------------------------------------------------
+
 
 console.log(`\nearworm.md conformance — ${runs} generated songs\n`);
 console.log(

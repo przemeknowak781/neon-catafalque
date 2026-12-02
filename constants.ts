@@ -627,6 +627,26 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   },
 
   pluck: {
+    // Original, for the piano module. A struck and decaying tone rather than
+    // a model of a piano: a triangle for the body and a quiet saw for the
+    // hammer's brightness, with the filter closing faster than the level
+    // falls, because the upper partials of a struck string die away faster
+    // than its fundamental (Fletcher & Rossing, The Physics of Musical
+    // Instruments, 2nd ed., 1998, ch. 12). Centred, nearly dry of
+    // modulation, and twelve voices, so it can be played as an instrument.
+    'Neon Keys': {
+      ...DEFAULT_PLUCK_PARAMS,
+      osc1Wave: 'triangle', osc2Wave: 'sawtooth', detune: 7,
+      unison: 2, unisonDetune: 8,
+      subLevel: 0.12, noiseLevel: 0.008,
+      cutoff: 1100, resonance: 1.2, filterEnvAmount: 0.42,
+      attack: 0.002, decay: 1.6, sustain: 0.16, release: 0.38,
+      filterAttack: 0.002, filterDecay: 0.55, filterSustain: 0.12, filterRelease: 0.3,
+      vibratoRate: 0, vibratoDepth: 0, drift: 2,
+      chorusMix: 0.3, drive: 0.06, pan: 0,
+      reverbSend: 0.38, delaySend: 0.06,
+      polyphony: 8,
+    },
     // Sparse, metallic and short — the counter-figure, not a second lead.
     'Glass Rosary': {
       ...DEFAULT_PLUCK_PARAMS,

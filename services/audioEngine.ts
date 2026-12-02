@@ -16,6 +16,20 @@ const MAX_POLYPHONY = 4;
 const VOICE_STEAL_FADE = 0.008;
 /** Ceiling for a patch's own polyphony setting. */
 const MAX_PATCH_POLYPHONY = 8;
+/** Ceiling for a live part that sets its own voice count: a piano under a sustain pedal. */
+const MAX_LIVE_POLYPHONY = 16;
+/**
+ * A held note does not know its length, so its slow tuning drift is drawn
+ * across this span instead; past it the oscillators simply hold the last value.
+ */
+const HELD_DRIFT_SPAN = 8;
+
+/** A note that is sounding until it is released. */
+export interface HeldNote {
+  /** Release at `at` (default now). Safe to call twice, and after the voice was stolen. */
+  release: (at?: number) => void;
+}
+const NO_HOLD: HeldNote = { release: () => {} };
 
 /**
  * Tape transport.
@@ -975,13 +989,16 @@ export class AudioEngine {
     voice.stop(time + VOICE_STEAL_FADE + 0.005);
   }
 
-  private allocateVoice(type: string, time: number, voice: ActiveVoice, polyphony?: number) {
+  private allocateVoice(type: string, time: number, voice: ActiveVoice, polyphony?: number, explicit = false) {
     const alive = (this.voices.get(type) ?? []).filter((v) => v.endsAt > time);
     // A lead or bass is one voice unless its patch asks for more: a lead
-    // written as block chords is still the lead.
-    const limit = MONOPHONIC.has(type) && polyphony === undefined
-      ? 1
-      : Math.max(1, Math.min(MAX_PATCH_POLYPHONY, Math.round(polyphony ?? MAX_POLYPHONY)));
+    // written as block chords is still the lead. A live part that names its
+    // own voice count gets it, up to MAX_LIVE_POLYPHONY.
+    const limit = explicit && polyphony !== undefined
+      ? Math.max(1, Math.min(MAX_LIVE_POLYPHONY, Math.round(polyphony)))
+      : MONOPHONIC.has(type) && polyphony === undefined
+        ? 1
+        : Math.max(1, Math.min(MAX_PATCH_POLYPHONY, Math.round(polyphony ?? MAX_POLYPHONY)));
     while (alive.length >= limit) {
       const oldest = alive.shift();
       if (oldest) this.stealVoice(oldest, time);
@@ -1074,11 +1091,75 @@ export class AudioEngine {
     params: InstrumentParams,
     volume: number = 0.8,
   ) {
+    this.buildVoice(type, type, note, time, duration, params, volume);
+  }
+
+  /**
+   * A note whose end is not known when it starts: a key held down on the
+   * piano. It sounds until `release` is called, and then releases exactly as
+   * a note of that length would have.
+   *
+   * `group` is the voice pool (and the glide memory) the note belongs to, so a
+   * live part never steals a voice from the sequencer's part of the same name;
+   * `role` is which instrument's defaults apply (the bass is dry unless its
+   * patch says otherwise). `voices` caps the pool, up to 16, which is what a
+   * piano with a sustain pedal needs; absent, the patch decides, as it does
+   * for the sequencer.
+   */
+  startNote(
+    group: string,
+    role: string,
+    note: string,
+    time: number,
+    params: InstrumentParams,
+    volume: number = 0.8,
+    voices?: number,
+  ): HeldNote {
+    return this.buildVoice(group, role, note, time, null, params, volume, voices);
+  }
+
+  /** A note of known length in a live part: its own pool, a role's defaults. */
+  playLive(
+    group: string,
+    role: string,
+    note: string,
+    time: number,
+    duration: number,
+    params: InstrumentParams,
+    volume: number = 0.8,
+    voices?: number,
+  ): void {
+    this.buildVoice(group, role, note, time, duration, params, volume, voices);
+  }
+
+  /**
+   * One voice. `duration` null means held: attack, decay and sustain are
+   * scheduled and the release waits for the returned handle.
+   *
+   * With a duration this is, call for call and random draw for random draw,
+   * what playInstrument always did, so every song renders as it did before
+   * held notes existed. The held path differs only where it has to: the
+   * envelopes stop at the sustain, nothing is told when to stop, and the
+   * slow tuning drift is drawn over HELD_DRIFT_SPAN instead of the note.
+   */
+  private buildVoice(
+    type: string,
+    role: string,
+    note: string,
+    time: number,
+    duration: number | null,
+    params: InstrumentParams,
+    volume: number = 0.8,
+    voices?: number,
+  ): HeldNote {
+    const held = duration === null;
     const t = time || this.ctx.currentTime;
     const freq = this.noteToFreq(note);
 
     const mixer = this.ctx.createGain();
-    const stopTime = t + Math.max(duration, 0.02) + Math.max(0.01, params.release) + 0.15;
+    const stopTime = held
+      ? t + HELD_DRIFT_SPAN
+      : t + Math.max(duration, 0.02) + Math.max(0.01, params.release) + 0.15;
 
     const noise = this.ctx.createBufferSource();
     const noiseGain = this.ctx.createGain();
@@ -1201,8 +1282,13 @@ export class AudioEngine {
     // emphasis and self-oscillate at ordinary settings.
     filterA.Q.value = params.resonance;
     filterB.Q.value = 0.5;
-    this.applyFilterEnvelope(filterA.frequency, t, duration, params);
-    this.applyFilterEnvelope(filterB.frequency, t, duration, params);
+    if (held) {
+      this.applyFilterHold(filterA.frequency, t, params);
+      this.applyFilterHold(filterB.frequency, t, params);
+    } else {
+      this.applyFilterEnvelope(filterA.frequency, t, duration, params);
+      this.applyFilterEnvelope(filterB.frequency, t, duration, params);
+    }
     lfoToFilter.connect(filterA.frequency);
     lfoToFilter.connect(filterB.frequency);
     filterA.connect(filterB);
@@ -1210,9 +1296,10 @@ export class AudioEngine {
 
     const vca = this.ctx.createGain();
     const instrumentMultiplier = 0.5;
-    const envelopeEnd = this.applyAmpEnvelope(
-      vca.gain, t, duration, params, volume * instrumentMultiplier,
-    );
+    const peak = volume * instrumentMultiplier;
+    const envelopeEnd = held
+      ? this.applyAmpHold(vca.gain, t, params, peak)
+      : this.applyAmpEnvelope(vca.gain, t, duration, params, peak);
 
     mixer.connect(filterA);
 
@@ -1240,7 +1327,7 @@ export class AudioEngine {
     const outputs: AudioNode[] = [panner];
 
     // Sends. The bass stays dry and centred: it is the anchor.
-    const reverbSend = params.reverbSend ?? (type === 'bass' ? 0 : 0.35);
+    const reverbSend = params.reverbSend ?? (role === 'bass' ? 0 : 0.35);
     if (reverbSend > 0) outputs.push(this.send(vca, this.reverbBus, reverbSend));
 
     const delaySend = params.delaySend ?? 0;
@@ -1260,8 +1347,11 @@ export class AudioEngine {
     const flangerSend = params.flangerSend ?? 0;
     if (flangerSend > 0) outputs.push(this.send(vca, this.flangerBus, flangerSend));
 
-    const finalStop = Math.max(envelopeEnd + 0.05, stopTime);
+    const finalStop = held ? Infinity : Math.max(envelopeEnd + 0.05, stopTime);
+    /** Set once the voice has been stolen or released: it cannot be revived. */
+    let finished = false;
     const stop = (at: number) => {
+      finished = true;
       const when = Math.min(at, finalStop);
       try {
         oscillators.forEach((osc) => osc.stop(when));
@@ -1272,13 +1362,99 @@ export class AudioEngine {
       }
     };
 
-    this.allocateVoice(type, t, { gain: vca, endsAt: envelopeEnd, stop }, params.polyphony);
+    const voice: ActiveVoice = { gain: vca, endsAt: envelopeEnd, stop };
+    this.allocateVoice(type, t, voice, voices ?? params.polyphony, voices !== undefined);
 
-    oscillators.forEach((osc) => { osc.start(t); osc.stop(finalStop); });
-    noise.start(t); noise.stop(finalStop);
-    lfo.start(t); lfo.stop(finalStop);
+    oscillators.forEach((osc) => { osc.start(t); if (!held) osc.stop(finalStop); });
+    noise.start(t); if (!held) noise.stop(finalStop);
+    lfo.start(t); if (!held) lfo.stop(finalStop);
     // Every source of the voice stops at the same moment, stolen or not.
     this.detachWhenDone(oscillators[0], outputs);
+
+    if (!held) return NO_HOLD;
+    return {
+      release: (at?: number) => {
+        if (finished) return;
+        finished = true;
+        const r = Math.max(at ?? this.ctx.currentTime, t);
+        const release = Math.max(0.01, params.release);
+        // The envelope was scheduled in advance, so where it is at `r` is
+        // computed rather than read: cancelAndHoldAtTime would do this, but
+        // not every browser has it.
+        const level = this.ampHoldLevelAt(r, t, params, peak);
+        vca.gain.cancelScheduledValues(r);
+        vca.gain.setValueAtTime(Math.max(level, 0.0001), r);
+        vca.gain.exponentialRampToValueAtTime(0.0001, r + release);
+        const cutoff = this.filterHoldLevelAt(r, t, params);
+        for (const f of [filterA, filterB]) {
+          f.frequency.cancelScheduledValues(r);
+          f.frequency.setValueAtTime(cutoff, r);
+          f.frequency.exponentialRampToValueAtTime(Math.max(40, params.cutoff), r + Math.max(0.01, params.filterRelease));
+        }
+        voice.endsAt = r + release;
+        const end = r + release + 0.05;
+        try {
+          oscillators.forEach((osc) => osc.stop(end));
+          noise.stop(end);
+          lfo.stop(end);
+        } catch {
+          // Already stopped; harmless.
+        }
+      },
+    };
+  }
+
+  /** The amplitude envelope of a held note: attack, decay, then the sustain, held. */
+  private applyAmpHold(param: AudioParam, t: number, params: InstrumentParams, peak: number): number {
+    const attackEnd = t + Math.max(0.001, params.attack);
+    const decayEnd = attackEnd + Math.max(0.001, params.decay);
+    const sustain = peak * Math.max(0, Math.min(1, params.sustain));
+    param.setValueAtTime(0.0001, t);
+    param.linearRampToValueAtTime(Math.max(peak, 0.0002), attackEnd);
+    param.linearRampToValueAtTime(Math.max(sustain, 0.0001), decayEnd);
+    return Infinity;
+  }
+
+  /** Where applyAmpHold's envelope is at `at`. */
+  private ampHoldLevelAt(at: number, t: number, params: InstrumentParams, peak: number): number {
+    const attack = Math.max(0.001, params.attack);
+    const decay = Math.max(0.001, params.decay);
+    const top = Math.max(peak, 0.0002);
+    const sustain = Math.max(peak * Math.max(0, Math.min(1, params.sustain)), 0.0001);
+    if (at <= t) return 0.0001;
+    if (at < t + attack) return 0.0001 + (top - 0.0001) * ((at - t) / attack);
+    if (at < t + attack + decay) return top + (sustain - top) * ((at - t - attack) / decay);
+    return sustain;
+  }
+
+  /** The filter sweep of a held note, the same shape as applyFilterEnvelope's up to its sustain. */
+  private applyFilterHold(param: AudioParam, t: number, params: InstrumentParams) {
+    const { base, peak, sustainFreq } = this.filterLevels(params);
+    const attackEnd = t + Math.max(0.001, params.filterAttack);
+    const decayEnd = attackEnd + Math.max(0.001, params.filterDecay);
+    param.setValueAtTime(base, t);
+    param.exponentialRampToValueAtTime(Math.max(peak, 41), attackEnd);
+    param.exponentialRampToValueAtTime(sustainFreq, decayEnd);
+  }
+
+  private filterLevels(params: InstrumentParams) {
+    const base = Math.max(40, params.cutoff);
+    const peak = Math.min(18000, base + params.filterEnvAmount * 12000);
+    const sustainFreq = Math.max(40, base + (peak - base) * params.filterSustain);
+    return { base, peak, sustainFreq };
+  }
+
+  /** Where applyFilterHold's sweep is at `at`: exponential segments, as scheduled. */
+  private filterHoldLevelAt(at: number, t: number, params: InstrumentParams): number {
+    const { base, peak, sustainFreq } = this.filterLevels(params);
+    const top = Math.max(peak, 41);
+    const attack = Math.max(0.001, params.filterAttack);
+    const decay = Math.max(0.001, params.filterDecay);
+    const exp = (from: number, to: number, x: number) => from * Math.pow(to / from, Math.max(0, Math.min(1, x)));
+    if (at <= t) return base;
+    if (at < t + attack) return exp(base, top, (at - t) / attack);
+    if (at < t + attack + decay) return exp(top, sustainFreq, (at - t - attack) / decay);
+    return sustainFreq;
   }
 
   /**
