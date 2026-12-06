@@ -643,6 +643,8 @@ const App: React.FC = () => {
       masterVolume,
       instrumentParams: allInstrumentParams,
       globalFX,
+      mixer: Object.fromEntries(tracks.map((t) => [t.id, t.volume])),
+      automation: songAutomation ?? undefined,
       generator: {
         mode: genMode, key: genKey, octaves: genOctaves,
         harmonicMotion: genHarmonicMotion, contour: genContour,
@@ -671,6 +673,11 @@ const App: React.FC = () => {
     if (preset.bpm) setBpm(preset.bpm);
     if (typeof preset.masterVolume === 'number') setMasterVolume(preset.masterVolume);
     if (preset.theme) setCurrentTheme(preset.theme);
+    if (preset.mixer) {
+      const mixer = preset.mixer;
+      setTracks((prev) => prev.map((t) => (typeof mixer[t.id] === 'number' ? { ...t, volume: mixer[t.id] } : t)));
+    }
+    if (preset.automation) setSongAutomation(preset.automation);
 
     const gen = preset.generator as Record<string, string | number> | undefined;
     if (gen) {

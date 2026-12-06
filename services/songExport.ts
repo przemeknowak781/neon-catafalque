@@ -1,4 +1,4 @@
-import type { GlobalFXParams, InstrumentParams, Track } from "../types";
+import type { GlobalFXParams, InstrumentParams, Track, TapeAutomation } from "../types";
 
 /**
  * Taking work out of the app: a preset file, a MIDI file, and a WAV.
@@ -30,6 +30,14 @@ export interface PresetFile {
   instrumentParams: Record<string, InstrumentParams>;
   globalFX: GlobalFXParams;
   generator?: Record<string, unknown>;
+  /**
+   * The mixer: each track's level. Without it a song loaded from MIDI plays
+   * at whatever levels the app happened to be on, and a mix balanced against
+   * a recording is not that mix any more. Optional, so older files load.
+   */
+  mixer?: Record<string, number>;
+  /** A song's moves while it plays (tape, and each part's filter). Optional for the same reason. */
+  automation?: readonly TapeAutomation[];
 }
 
 export function buildPresetFile(data: Omit<PresetFile, 'format' | 'version' | 'savedAt'>): PresetFile {
@@ -69,6 +77,10 @@ export function parsePresetFile(text: string): { preset?: PresetFile; error?: st
       instrumentParams: candidate.instrumentParams ?? {},
       globalFX: candidate.globalFX ?? ({} as GlobalFXParams),
       generator: candidate.generator,
+      mixer: candidate.mixer && typeof candidate.mixer === 'object' ? candidate.mixer : undefined,
+      automation: Array.isArray(candidate.automation)
+        ? candidate.automation.filter((e) => e && typeof e.step === 'number')
+        : undefined,
     },
   };
 }
@@ -303,7 +315,11 @@ export function importMidi(buffer: ArrayBuffer): { song?: ImportedSong; error?: 
         const key = view.getUint8(cursor++);
         const velocity = view.getUint8(cursor++);
         const step = tick / ticksPerStep;
-        maxStep = Math.max(maxStep, Math.ceil(step) + 1);
+        // A note that starts on a step occupies it; a note that ends on a
+        // step does not. Counting both the same way made every song whose
+        // last note ran to its final bar line one sixteenth too long.
+        const starts = type === 0x90 && velocity > 0;
+        maxStep = Math.max(maxStep, starts ? Math.floor(step) + 1 : Math.ceil(step));
 
         if (channel === 9) {
           if (type === 0x90 && velocity > 0) {
@@ -342,7 +358,8 @@ export function importMidi(buffer: ArrayBuffer): { song?: ImportedSong; error?: 
   const total = Object.values(notes).flat().length + Object.values(steps).flat().length;
   if (total === 0) return { error: 'No notes found in that MIDI file.' };
 
-  return { song: { bpm, totalSteps: Math.max(16, maxStep), notes, steps } };
+  // Whole bars: a song loops on a bar line.
+  return { song: { bpm, totalSteps: Math.max(16, Math.ceil(maxStep / 16) * 16), notes, steps } };
 }
 
 export function downloadBlob(blob: Blob, filename: string): void {

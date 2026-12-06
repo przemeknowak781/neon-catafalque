@@ -1,0 +1,537 @@
+{
+  "format": "neon-catafalque-preset",
+  "version": 1,
+  "savedAt": "2026-12-06T17:21:31.490Z",
+  "theme": "Face My Face",
+  "bpm": 118,
+  "masterVolume": 0.6,
+  "instrumentParams": {
+    "lead": {
+      "osc1Wave": "sawtooth",
+      "osc2Wave": "sawtooth",
+      "detune": 12,
+      "subLevel": 0,
+      "noiseLevel": 0.003,
+      "cutoff": 3300,
+      "resonance": 0.8,
+      "filterEnvAmount": 0.08,
+      "attack": 0.004,
+      "decay": 0.25,
+      "sustain": 0.8,
+      "release": 0.28,
+      "filterAttack": 0.004,
+      "filterDecay": 0.3,
+      "filterSustain": 0.7,
+      "filterRelease": 0.3,
+      "glide": 0,
+      "vibratoRate": 0,
+      "vibratoDepth": 0,
+      "chorusMix": 0.55,
+      "drive": 0.06,
+      "pan": 0,
+      "reverbSend": 0.38,
+      "delaySend": 0.34,
+      "phaserSend": 0,
+      "unison": 2,
+      "unisonDetune": 12,
+      "drift": 3,
+      "vibratoDelay": 0,
+      "lfoToFilter": 0,
+      "polyphony": 6,
+      "filterDrive": 0.12,
+      "lowCut": 380
+    },
+    "bass": {
+      "osc1Wave": "triangle",
+      "osc2Wave": "sawtooth",
+      "detune": 4,
+      "subLevel": 1.95,
+      "noiseLevel": 0,
+      "cutoff": 250,
+      "resonance": 0.7,
+      "filterEnvAmount": 0.08,
+      "attack": 0.004,
+      "decay": 0.25,
+      "sustain": 0.95,
+      "release": 0.06,
+      "filterAttack": 0.003,
+      "filterDecay": 0.08,
+      "filterSustain": 0.1,
+      "filterRelease": 0.06,
+      "glide": 0,
+      "vibratoRate": 0,
+      "vibratoDepth": 0,
+      "chorusMix": 0,
+      "drive": 0.15,
+      "pan": 0,
+      "reverbSend": 0,
+      "delaySend": 0,
+      "unison": 1,
+      "unisonDetune": 0,
+      "drift": 1
+    },
+    "pad": {
+      "osc1Wave": "sawtooth",
+      "osc2Wave": "sawtooth",
+      "detune": 10,
+      "subLevel": 0,
+      "noiseLevel": 0.004,
+      "cutoff": 2300,
+      "resonance": 0.8,
+      "filterEnvAmount": 0.06,
+      "attack": 0.12,
+      "decay": 0.8,
+      "sustain": 0.9,
+      "release": 0.5,
+      "filterAttack": 0.3,
+      "filterDecay": 1,
+      "filterSustain": 0.85,
+      "filterRelease": 0.5,
+      "glide": 0,
+      "vibratoRate": 0.2,
+      "vibratoDepth": 0,
+      "chorusMix": 0.7,
+      "drive": 0.04,
+      "pan": 0,
+      "reverbSend": 0.5,
+      "delaySend": 0.05,
+      "flangerSend": 0,
+      "unison": 2,
+      "unisonDetune": 14,
+      "lfoToFilter": 0.03,
+      "phaserSend": 0,
+      "polyphony": 8,
+      "lowCut": 240
+    },
+    "pluck": {
+      "osc1Wave": "sawtooth",
+      "osc2Wave": "sawtooth",
+      "detune": 6,
+      "subLevel": 0,
+      "noiseLevel": 0.002,
+      "cutoff": 2600,
+      "resonance": 0.8,
+      "filterEnvAmount": 0.08,
+      "attack": 0.004,
+      "decay": 0.2,
+      "sustain": 0.75,
+      "release": 0.2,
+      "filterAttack": 0.004,
+      "filterDecay": 0.25,
+      "filterSustain": 0.7,
+      "filterRelease": 0.2,
+      "glide": 0,
+      "vibratoRate": 0,
+      "vibratoDepth": 0,
+      "chorusMix": 0.1,
+      "drive": 0.06,
+      "pan": 0,
+      "reverbSend": 0.22,
+      "delaySend": 0.08,
+      "unison": 1,
+      "unisonDetune": 0,
+      "polyphony": 4,
+      "lowCut": 260
+    }
+  },
+  "globalFX": {
+    "delayTime": 0.38,
+    "delayFeedback": 0.36,
+    "reverbMix": 0.5,
+    "width": 0.78,
+    "lowShelf": -1,
+    "airShelf": 3.5,
+    "glue": 0.4,
+    "masterDrive": 0.2,
+    "phaserMix": 0,
+    "phaserRate": 0.35,
+    "flangerMix": 0,
+    "flangerRate": 0.22,
+    "flangerFeedback": 0.5,
+    "delayDivision": 0.75,
+    "delayPingPong": true,
+    "reverbSize": 2.9,
+    "reverbDamp": 0.45,
+    "sidechain": 0.4,
+    "sidechainRelease": 0.16,
+    "chorusMix": 0.9,
+    "delayMix": 0.85,
+    "delayDamp": 2400,
+    "reverbPreDelay": 0.035,
+    "phaserDepth": 0.5,
+    "lowMid": -1.5,
+    "presence": 2.5,
+    "bassMono": 150,
+    "masterTrim": 0.46,
+    "limiterThreshold": -4,
+    "kickPitch": 130,
+    "kickSweep": 0.025,
+    "kickHold": 0.022,
+    "kickDecay": 0.125,
+    "kickClick": 0.4,
+    "snareTone": 0.85,
+    "snareVerb": 0.6,
+    "snareClap": 0.25,
+    "snareNoise": 0.36,
+    "snareBand": 1500,
+    "snareRing": 0.1,
+    "snareDecay": 0.3,
+    "snareWires": 0.05,
+    "hatNoise": 0.5,
+    "reverbLowCut": 280,
+    "tapeWow": 0,
+    "tapeFlutter": 0,
+    "tapeHiss": 0.06,
+    "tapeTone": 0
+  },
+  "mixer": {
+    "lead": 0.12,
+    "pluck": 0.125,
+    "pad": 0.2,
+    "bass": 0.41,
+    "fx": 0.2,
+    "hihat": 0.62,
+    "snare": 0.78,
+    "kick": 0.62
+  },
+  "automation": [
+    {
+      "step": 0,
+      "cutoff": {
+        "lead": 0.2,
+        "pluck": 0.2
+      }
+    },
+    {
+      "step": 16,
+      "cutoff": {
+        "lead": 0.36,
+        "pluck": 0.36
+      }
+    },
+    {
+      "step": 32,
+      "cutoff": {
+        "lead": 0.58,
+        "pluck": 0.58
+      }
+    },
+    {
+      "step": 48,
+      "cutoff": {
+        "lead": 0.85,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 64,
+      "cutoff": {
+        "lead": 0.8,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 192,
+      "cutoff": {
+        "lead": 0.8,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 320,
+      "cutoff": {
+        "pad": 0.65,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 336,
+      "cutoff": {
+        "pad": 0.7357142857142858,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 352,
+      "cutoff": {
+        "pad": 0.8214285714285714,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 368,
+      "cutoff": {
+        "pad": 0.9071428571428571,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 384,
+      "cutoff": {
+        "pad": 0.9928571428571429,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 400,
+      "cutoff": {
+        "pad": 1.0785714285714285,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 416,
+      "cutoff": {
+        "pad": 1.1642857142857141,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 432,
+      "cutoff": {
+        "pad": 1.25,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 448,
+      "cutoff": {
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 512,
+      "cutoff": {
+        "lead": 0.8,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 640,
+      "cutoff": {
+        "lead": 0.8,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 768,
+      "cutoff": {
+        "pad": 0.65,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 784,
+      "cutoff": {
+        "pad": 0.7357142857142858,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 800,
+      "cutoff": {
+        "pad": 0.8214285714285714,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 816,
+      "cutoff": {
+        "pad": 0.9071428571428571,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 832,
+      "cutoff": {
+        "pad": 0.9928571428571429,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 848,
+      "cutoff": {
+        "pad": 1.0785714285714285,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 864,
+      "cutoff": {
+        "pad": 1.1642857142857141,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 880,
+      "cutoff": {
+        "pad": 1.25,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 896,
+      "cutoff": {
+        "pad": 0.65,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 912,
+      "cutoff": {
+        "pad": 0.7357142857142858,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 928,
+      "cutoff": {
+        "pad": 0.8214285714285714,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 944,
+      "cutoff": {
+        "pad": 0.9071428571428571,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 960,
+      "cutoff": {
+        "pad": 0.9928571428571429,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 976,
+      "cutoff": {
+        "pad": 1.0785714285714285,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 992,
+      "cutoff": {
+        "pad": 1.1642857142857141,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1008,
+      "cutoff": {
+        "pad": 1.25,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1024,
+      "cutoff": {
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1072,
+      "cutoff": {
+        "lead": 0.8,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 1200,
+      "cutoff": {
+        "lead": 0.8,
+        "pluck": 0.85
+      }
+    },
+    {
+      "step": 1328,
+      "cutoff": {
+        "pad": 1,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1344,
+      "cutoff": {
+        "pad": 0.9299999999999999,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1360,
+      "cutoff": {
+        "pad": 0.86,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1376,
+      "cutoff": {
+        "pad": 0.79,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1392,
+      "cutoff": {
+        "pad": 0.72,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1408,
+      "cutoff": {
+        "pad": 0.6499999999999999,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    },
+    {
+      "step": 1424,
+      "cutoff": {
+        "pad": 0.58,
+        "lead": 1.1,
+        "pluck": 1
+      }
+    }
+  ],
+  "generator": {
+    "key": "A",
+    "mode": "harmonic_minor",
+    "harmony": "Auto",
+    "arrangement": "Face My Face"
+  }
+}

@@ -497,7 +497,12 @@ chords, tempo, hook and kick pattern.
 - **Presets** — a JSON file carrying the patches, the effects and the generator
   settings, so a file restores the whole state.
 
-MIDI files written by Catafalque import back as songs, not just as patches.
+MIDI files written by Catafalque import back as songs, not just as patches. A preset
+file now also carries the mixer and a song's moves, so a MIDI file and a
+preset file together are a whole song: `npm run export:song -- "NAME" DIR`
+writes both for a built-in one, and `exports/face-my-face/` holds them for
+the transcription. An imported song used to come back one sixteenth too long
+whenever its last note ran to the final bar line; it is now whole bars.
 
 ## Running it
 
