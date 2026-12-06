@@ -98,6 +98,18 @@ permission for that; say why it is needed. Then, per stem:
 - **Drums and bass**: the kick's envelope and pitch, the snare's bands and
   the bass's spectrum are read from their stems directly, with nothing else
   in the way.
+- **Rhythm is read from the stems too, and before the melody is polished.**
+  A bass's onsets measured in the mix are the kick's: look at the bass
+  stem's level through a bar (median over many bars, every half sixteenth);
+  a dip is a new note, no dip is a held one. In the worked example a held
+  bass was written as three strokes to the bar and the author said the
+  rhythm fell apart. For the kick, fit the first 100 ms of the stem's
+  low-band envelope and ignore the tail after it (bass leaks into the drum
+  stem): a decay longer than the gap between strokes turns a pattern into
+  a rumble. Match the stroke's shape first and its level second; an RMS
+  match alone is met as well by a long quiet kick as by a short loud one.
+  Compare peaks per sixteenth in a mid and a high band between drum stem
+  and render: that shows ghost strokes and which snare strokes are loud.
 - **Check each part against its stem**, not only the mix against the mix:
   render the tracks that stand for a stem alone (rebuild the bundle first;
   `node scripts/measureMix.mjs` on its own uses a stale one) and run

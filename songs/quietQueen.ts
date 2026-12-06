@@ -21,8 +21,8 @@ import { STEPS_PER_BAR, bar, builder, midiOf } from "./score";
  *   times the fourth bar walks down instead, E, D#, C#, B. Whether the D# is
  *   major or minor did not read clearly, so the pad plays it as a fifth.
  * - Bass: the strongest low peaks are 104 Hz (G#2), 124 (B2), 93 (F#2), 84
- *   (E2) and 78 (D#2), with nothing an octave under them: no sub. Onsets of
- *   the 104 Hz partial fall on sixteenths 0, 6 and 12 of the bar.
+ *   (E2) and 78 (D#2), with nothing an octave under them: no sub. It holds
+ *   one note to the bar (see STROKES).
  * - Drums: low-band onsets on sixteenths 0, 2, 6, 8 and 10; 150-400 Hz and
  *   6-11 kHz onsets on 4 and 12, and a weaker one on 14. No hat: above
  *   13 kHz the off-beats peak 60 dB down, 7 dB over the sixteenths between.
@@ -46,8 +46,13 @@ export const QUEEN_STEPS = BARS * STEPS_PER_BAR;
 
 type Root = 'G#' | 'B' | 'F#' | 'E' | 'D#' | 'C#';
 const BASS_PITCH: Record<Root, string> = { 'G#': 'G#2', B: 'B2', 'F#': 'F#2', E: 'E2', 'D#': 'D#2', 'C#': 'C#2' };
-/** The bass and kick's shared rhythm: three strokes to the bar. */
-const STROKES: readonly (readonly [number, number])[] = [[0, 6], [6, 6], [12, 4]];
+/**
+ * The bass holds one note to the bar. The first two versions struck it on
+ * sixteenths 0, 6 and 12, from onsets of its 104 Hz partial in the mix:
+ * those were the kick. In the bass stem the level dips once, at the bar
+ * line, and nowhere else.
+ */
+const STROKES: readonly (readonly [number, number])[] = [[0, 16]];
 /** Fourth bars that walk down, 1-based, as the bass column of the chart shows them. */
 const WALK_DOWNS = new Set([20, 40, 60, 80, 92, 112, 144, 148, 152, 156, 182, 186, 190]);
 
@@ -60,7 +65,7 @@ function bassOf(b: number): readonly (readonly [number, number, Root])[] {
   const k = (n >= 179 ? b - 178 : b) % 4;
   if (k < 3) { const root = (['G#', 'B', 'F#'] as const)[k]; return STROKES.map(([s, l]) => [s, l, root] as const); }
   if (WALK_DOWNS.has(n)) return [[0, 6, 'E'], [6, 4, 'D#'], [10, 4, 'C#'], [14, 2, 'B']];
-  return [[0, 6, 'E'], [6, 6, 'D#'], [12, 4, 'D#']];
+  return [[0, 6, 'E'], [6, 10, 'D#']];
 }
 
 /**
@@ -200,7 +205,7 @@ function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]
     for (const s of [0, 2, 6, 8, 10]) hit(kick, bar(b) + s, s === 0 ? 1 : 0.92);
     for (const s of [4, 12]) hit(snare, bar(b) + s, 0.92);
     // The weaker stroke before the bar line.
-    hit(snare, bar(b) + 14, 0.45);
+    hit(snare, bar(b) + 14, 0.75);
   }
   // Bar 161: the downbeat, and then the kit is gone.
   hit(kick, bar(160), 1);
@@ -220,8 +225,8 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
 
 /** Track levels, set against the recording: see the README for both sides. */
 const QUEEN_LEVELS: Record<TrackType, number> = {
-  lead: 0.17, pluck: 0.4, pad: 0.115, bass: 0.5,
-  fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.55, kick: 0.145,
+  lead: 0.17, pluck: 0.4, pad: 0.115, bass: 0.58,
+  fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.33, kick: 0.095,
 };
 
 export const QUEEN_TAPE: readonly TapeAutomation[] = [];

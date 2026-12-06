@@ -405,14 +405,14 @@ it was not composed to them.
 
 **The Quiet Queen** is the second transcription, also Copperboots', and the
 first made by following `.claude/skills/song-reverse-engineering` from its
-first step. It took three versions, and the third is the first that was
-written from separated stems.
+first step. It took four versions; the third was the first written from
+separated stems, and the fourth put the rhythm right.
 
 It is 196 bars at 136.00 BPM on a single four-bar loop in G-sharp minor (G♯m,
 B, F♯, then E for six sixteenths and D♯ for ten; thirteen times the fourth
-bar walks down E, D♯, C♯, B). The bass is struck on sixteenths 0, 6 and 12,
-the kick on 0, 2, 6, 8 and 10, the snare on beats two and four with a weaker
-stroke before the bar line, and there is no hat. The kit is out in bars
+bar walks down E, D♯, C♯, B). The bass holds one note to the bar, the kick
+is on sixteenths 0, 2, 6, 8 and 10, the snare on beats two and four with a
+third stroke nearly as loud before the bar line, and there is no hat. The kit is out in bars
 121–140, the voice sings alone in 165–172, bars 173–176 are silent, and the
 loop starts again at bar 179, two bars off its old count.
 
@@ -442,6 +442,14 @@ and each stem read on its own. What that showed:
   blocks, and alone an octave higher in bars 137–140; it is near a triangle
   (20 dB less above 2 kHz than below), not the bright saw it was given.
 - **The full section has a drone, not chords**: G♯ for a bar, F♯ for two.
+- **The rhythm was wrong in two ways**, and the author heard both at once
+  ("the whole rhythm falls apart"). The bass had been struck on sixteenths
+  0, 6 and 12, from onsets of its 104 Hz partial in the mix: those were the
+  kick, and the bass stem dips once a bar, at the bar line. And the kick had
+  been given a 200 ms decay to follow a tail in the drum stem that was bass
+  leaking into it; with strokes 220 ms apart that is a rumble, not a
+  pattern. The stem's kick peaks 20 ms after the stroke and is 18 dB down at
+  100 ms, and so is this one now.
 - **The song grows.** The bass stem is 3 dB quieter for the first twenty
   bars than at the end, the voice 5 dB quieter in the first verse than in
   the last section. Both are written as velocities.
@@ -453,20 +461,20 @@ Each stem against the tracks that stand for it, rendered alone
 |---|---|---|
 | voice | −24.4 / about −24.4 dB | 27% / about 20% |
 | everything else (lead, line of fifths, drone) | −27.3 / about −26.5 dB | 50% / 39% |
-| bass | −20.0 / −20.5 dB | 0.1% / 0% |
-| drums | −24.7 / −24.1 dB | 1.0% / 0.3% |
+| bass | −20.0 / −19.2 dB | 0.1% / 0% |
+| drums | −24.7 / −24.5 dB | 1.0% / 0.1% |
 
 And the whole mix:
 
 | | recording | render |
 |---|---|---|
-| bass pitch class per bar | | the same in 95.8% of bars that are not silent |
+| bass pitch class per bar | | the same in 93.7% of bars that are not silent |
 | low-band onset pattern per bar, cosine | | median 0.97 |
-| chroma per bar, cosine | | median 0.97, two bars under 0.8 |
-| level per bar, over the 190 bars that are not silent | | correlation 0.90, mean offset −0.3 dB |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 43 / 29 / 17 / 7 / 5% |
-| side energy | 12.6% | 11.1% |
-| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −15.6 LUFS, −2.2 dBTP |
+| chroma per bar, cosine | | median 0.97, three bars under 0.8 |
+| level per bar, over the 190 bars that are not silent | | correlation 0.91, mean offset +0.4 dB |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 41 / 30 / 18 / 7 / 5% |
+| side energy | 12.6% | 10.6% |
+| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −14.7 LUFS, −2.0 dBTP |
 
 What is still not the song, and no figure above says otherwise:
 
@@ -477,8 +485,8 @@ What is still not the song, and no figure above says otherwise:
   everything else under some verse blocks (29–36, 69–76, 101–108); it may be
   the voice leaking into that stem.
 - The bass stem has nothing above 500 Hz and the rendered bass, through the
-  master's saturation, has; the snare is 8 dB over the drum stem between 500
-  and 2000 Hz.
+  master's saturation, has; the kit is 4 dB over the drum stem between 500
+  and 2000 Hz and 6 dB under it between 150 and 500.
 - A separated stem is an estimate. Demucs put part of the lead into the
   vocal stem in three blocks, so the lead's level is known less well than
   the rest.

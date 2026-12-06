@@ -285,9 +285,9 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
       unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
       cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
-      attack: 0.05, decay: 0.4, sustain: 0.85, release: 0.25,
-      filterAttack: 0.05, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
-      glide: 60, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      attack: 0.025, decay: 0.4, sustain: 0.85, release: 0.25,
+      filterAttack: 0.025, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
+      glide: 40, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
       chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
     },
         // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
@@ -498,7 +498,7 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 5, drift: 1,
       unison: 1, unisonDetune: 0, subLevel: 0.15, noiseLevel: 0,
       // The bass stem is 36 dB down above 500 Hz: a lower filter and little drive.
-      cutoff: 380, resonance: 1, filterEnvAmount: 0.06,
+      cutoff: 340, resonance: 1, filterEnvAmount: 0.06,
       attack: 0.004, decay: 0.3, sustain: 0.9, release: 0.06,
       filterAttack: 0.004, filterDecay: 0.15, filterSustain: 0.4, filterRelease: 0.06,
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
@@ -768,9 +768,9 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
       unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
       cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
-      attack: 0.05, decay: 0.4, sustain: 0.85, release: 0.25,
-      filterAttack: 0.05, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
-      glide: 60, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      attack: 0.025, decay: 0.4, sustain: 0.85, release: 0.25,
+      filterAttack: 0.025, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
+      glide: 40, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
       chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
     },
     // Original, for the piano module. A struck and decaying tone rather than
@@ -999,12 +999,14 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       chorusMix: 1, phaserMix: 0, flangerMix: 0,
       sidechain: 0.15, sidechainRelease: 0.1,
       width: 1.0, lowShelf: 0, lowMid: 0, presence: 0, airShelf: 1, glue: 0.4, masterDrive: 0.2,
-      bassMono: 150, masterTrim: 0.31, limiterThreshold: -6,
-      // No click: above 13 kHz the recording's kick strokes peak 60 dB down.
-      // From the drum stem: at 47 Hz within 10 ms, 3 dB down after 20 ms,
-      // 10 after 40, and a tail that holds near -15.
-      kickPitch: 75, kickSweep: 0.012, kickHold: 0.015, kickDecay: 0.2, kickClick: 0.02,
-      snareTone: 0.5, snareVerb: 0.5, snareClap: 0.2, snareNoise: 0.45, snareBand: 1400, snareRing: 0.06, snareWires: 0.06,
+      bassMono: 150, masterTrim: 0.33, limiterThreshold: -6,
+      // From the drum stem: a short kick, at its peak 20 ms after the
+      // stroke, 3 dB down at 50 ms, 14 at 80 and 18 at 100. An earlier
+      // setting followed the tail after that (bass leaking into the stem)
+      // with a 200 ms decay; with strokes 220 ms apart that was a rumble
+      // and the rhythm fell apart.
+      kickPitch: 75, kickSweep: 0.012, kickHold: 0.05, kickDecay: 0.17, kickClick: 0.25,
+      snareTone: 0.3, snareVerb: 0.5, snareClap: 0.2, snareNoise: 0.5, snareBand: 2400, snareRing: 0.06, snareWires: 0.06,
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },
   },
