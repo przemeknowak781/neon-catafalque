@@ -1022,8 +1022,8 @@ record('same seed reproduces the same song', 'reproducibility', 1.0, determinist
 // Every written song: the structural checks a generated song gets, and the
 // harmony and texture rules both songs are written to.
 for (const song of BUILT_IN_SONGS) {
-  // A transcription carries no analysis: these are the project's rules for
-  // its own songs. It has its own checks below.
+  // A transcription carries no analysis: these are the rules the written
+  // songs were composed to. It has its own checks below.
   if (!song.analysis) continue;
   const tracks = song.build();
   const steps = song.totalSteps;
@@ -1120,11 +1120,11 @@ for (const song of BUILT_IN_SONGS) {
 
 // --- the transcription --------------------------------------------------------
 //
-// "Face My Face" is somebody else's song, restated from measurements of a
-// recording. The composition checks above do not apply to it. These hold the
-// file to what was measured, so an edit cannot quietly turn it into something
-// else: the grid, the key, the bass on the measured roots, the riff where the
-// recording has it.
+// "Face My Face" was not composed in this instrument: it is restated from
+// measurements of its recording, so the composition checks above do not
+// apply to it. These hold the file to what was measured, so an edit cannot
+// quietly turn it into something else: the grid, the key, the bass on the
+// measured roots, the riff where the recording has it.
 {
   const tracks = buildFaceTracks();
   const notesOn = (id: string) => tracks.find((t) => t.id === id)?.notes ?? [];
@@ -1167,7 +1167,13 @@ for (const song of BUILT_IN_SONGS) {
   const beatsOf = (b: number) => [0, 4, 8, 12].map((s) => lead.find((n) => n.startStep === b * 16 + s)?.note ?? '-').join(' ');
   record('transcription: the riff is A C B G# on the beats', 'measured', 1.0,
     [0, 1, 2, 3, 4, 27, 28, 63].every((b) => beatsOf(b) === 'A5 C6 B5 G#5'));
-  // Pad notes other than the held E are the chorus chords: F, A, B, C, D, G.
+  // After every one of them, the return to E on the off-beat, in both layers.
+  const riffBars = [...new Set(lead.map((n) => Math.floor(n.startStep / 16)))];
+  const returns = (id: string, pedal: string) => riffBars.every((b) => [2, 6, 10, 14].every((s2) =>
+    notesOn(id).some((n) => n.startStep === b * 16 + s2 && n.note === pedal)));
+  record('transcription: the riff returns to E after every note', 'measured', 1.0,
+    riffBars.length > 40 && returns('lead', 'E5') && returns('pluck', 'E4'));
+  // The pad plays only the chorus chords; E is in two of them, so leave it out.
   const chorusBars = new Set(notesOn('pad').filter((n) => !n.note.startsWith('E')).map((n) => Math.floor(n.startStep / 16)));
   const clash = lead.filter((n) => chorusBars.has(Math.floor(n.startStep / 16))).length;
   record('transcription: the riff rests where the chorus pad plays', 'measured', 1.0, chorusBars.size > 0 && clash === 0, clash);

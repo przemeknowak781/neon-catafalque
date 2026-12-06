@@ -1045,7 +1045,7 @@ const App: React.FC = () => {
             <select
               value={loadedSong}
               onChange={(e) => handleLoadSong(e.target.value)}
-              title={builtInSongByName(loadedSong)?.note ?? 'Songs that ship with the app: two written for it, one transcribed'}
+              title={builtInSongByName(loadedSong)?.note ?? 'Songs that ship with the app: two written in it, one transcribed from a record'}
               className={selectClass}
             >
               <option value="">— load a song —</option>

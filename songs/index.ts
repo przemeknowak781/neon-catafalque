@@ -47,9 +47,9 @@ export interface BuiltInSong {
   generator: { key: string; mode: string; harmony: string };
   /**
    * The shape and harmony the composition checks in verifyEarworm hold a
-   * written song to. Absent for a transcription: those checks are this
-   * project's rules for its own songs, and somebody else's song was not
-   * written to them.
+   * written song to. Absent for a transcription: those checks are the rules
+   * the songs written in this instrument were composed to, and a song
+   * transcribed from a record was not.
    */
   analysis?: SongAnalysis;
 }
@@ -95,8 +95,8 @@ export const BUILT_IN_SONGS: readonly BuiltInSong[] = [
     },
   },
   {
-    name: 'Face My Face (after Copperboots)',
-    note: 'A transcription, not a composition of this project: Copperboots\' "Face My Face" as measured from a recording. 118 BPM, A minor, ninety bars. The riff, the drone, the chorus pad, the bass and the drum machine are restated; the vocal is not. The song is its authors\'.',
+    name: 'Face My Face',
+    note: 'Copperboots\' "Face My Face", transcribed from its recording rather than written in this instrument. 118 BPM, A minor, ninety bars. The riff with its return to E, the chorus pad, the bass and the drum machine are restated; the vocal is not.',
     bpm: FACE_BPM,
     totalSteps: FACE_STEPS,
     arrangement: 'Face My Face',

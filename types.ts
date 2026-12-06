@@ -159,6 +159,8 @@ export interface GlobalFXParams {
   kickDecay?: number;
   /** Kick click level, 0-1. Default 0.3. */
   kickClick?: number;
+  /** How long the kick's pitch takes to fall to 48 Hz, in seconds. Default 0.09. */
+  kickSweep?: number;
   /** How long the snare's reverb is let through before the gate shuts, in s. Default 0.11. */
   snareGate?: number;
   /** Snare send into the plate, 0-1.5. Default 0.9. */

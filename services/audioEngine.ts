@@ -134,7 +134,7 @@ export class AudioEngine {
   private gatedVerb: ConvolverNode | null = null;
   private gatedVerbHold = 0;
   /** Per-song drum voicing, from GlobalFXParams; absent fields keep the stock kit. */
-  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'hatDecay'> = {};
+  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'hatDecay'> = {};
   /**
    * Tape stage, between the master saturation and the width stage. The mix
    * either bypasses it entirely (dry at unity, wet at zero, which is exact)
@@ -920,6 +920,7 @@ export class AudioEngine {
     }
     this.kit = {
       kickPitch: params.kickPitch, kickDecay: params.kickDecay, kickClick: params.kickClick,
+      kickSweep: params.kickSweep,
       snareGate: params.snareGate, snareVerb: params.snareVerb, snareClap: params.snareClap,
       snareTone: params.snareTone, hatDecay: params.hatDecay,
     };
@@ -1474,7 +1475,7 @@ export class AudioEngine {
       const bodyGain = this.ctx.createGain();
       const kickDecay = this.kit.kickDecay ?? 0.34;
       body.frequency.setValueAtTime(this.kit.kickPitch ?? 165, t);
-      body.frequency.exponentialRampToValueAtTime(48, t + 0.09);
+      body.frequency.exponentialRampToValueAtTime(48, t + (this.kit.kickSweep ?? 0.09));
       bodyGain.gain.setValueAtTime(level * 0.8, t);
       bodyGain.gain.exponentialRampToValueAtTime(0.001, t + kickDecay);
 

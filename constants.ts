@@ -239,23 +239,26 @@ export const DEFAULT_GLOBAL_FX: GlobalFXParams = {
  */
 export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, InstrumentParams>>> = {
   lead: {
-    // Face My Face. Voiced to a measurement, not copied from a machine: the
-    // recording's riff is a wide, bright, sustaining synth with a tail long
-    // enough that each note is still sounding under the next. Two saws, a
-    // small unison stack for the width, the filter open, and room for four
-    // notes at once.
+    // Face My Face, the riff's upper layer, built from what the recording
+    // shows of it. Its harmonics fall like a saw's to about 3 kHz and faster
+    // above (880 Hz 0 dB, 1760 -4, 2640 -13, 3520 -16 in bar 28): two saws
+    // under a filter a little above 3 kHz. It is nearly as strong in the
+    // side channel as in the middle, so a small unison stack and the chorus.
+    // A note is at full level within 10 ms and its envelope beats several
+    // times a second: the saws are a good few cents apart. Six voices,
+    // because the melody note holds while the E is struck over it.
     'Mirror Riff': {
       ...DEFAULT_LEAD_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 9, drift: 3,
-      unison: 3, unisonDetune: 16,
-      subLevel: 0, noiseLevel: 0.004,
-      cutoff: 2600, resonance: 1.2, filterEnvAmount: 0.22,
-      attack: 0.012, decay: 0.5, sustain: 0.7, release: 0.55,
-      filterAttack: 0.02, filterDecay: 0.4, filterSustain: 0.6, filterRelease: 0.5,
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 12, drift: 3,
+      unison: 2, unisonDetune: 12,
+      subLevel: 0, noiseLevel: 0.003,
+      cutoff: 3300, resonance: 0.8, filterEnvAmount: 0.08,
+      attack: 0.004, decay: 0.25, sustain: 0.8, release: 0.28,
+      filterAttack: 0.004, filterDecay: 0.3, filterSustain: 0.7, filterRelease: 0.3,
       glide: 0, vibratoRate: 0, vibratoDepth: 0, vibratoDelay: 0, lfoToFilter: 0,
-      chorusMix: 0.6, drive: 0.08, pan: 0,
-      reverbSend: 0.4, delaySend: 0.22, phaserSend: 0,
-      polyphony: 4,
+      chorusMix: 0.55, drive: 0.06, pan: 0,
+      reverbSend: 0.3, delaySend: 0.22, phaserSend: 0,
+      polyphony: 6,
     },
     // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
     // a chorused string-voice, not a filter sweep, so the filter barely moves
@@ -436,23 +439,24 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
 
   bass: {
     // The Blue Monday bassline: a Moog Source, monophonic, short and hard.
-// Face My Face. The recording's bass measures as a note in the second
-    // octave with its sub-octave at comparable level (55 and 110 Hz, 44 and
-    // 87, 41 and 83), held rather than plucked, with harmonics visible past
-    // E4: a saw with the sub oscillator nearly full, the filter half open
-    // and almost no envelope on it.
+// Face My Face. The recording's bass is a note in the second octave
+    // with its sub-octave at about the same level (55 and 110 Hz for A, 44
+    // and 87 for F) and very little above: the third and fifth harmonics of
+    // the sub are 10 and 28 dB down. Dark and round, held rather than
+    // plucked: saws under a filter at 300 Hz that barely moves, and the sub
+    // oscillator above its usual ceiling, because here it is half the sound.
     'Mirror Bass': {
       ...DEFAULT_BASS_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 5, drift: 1,
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 1,
       unison: 1, unisonDetune: 0,
-      subLevel: 0.95, noiseLevel: 0.002,
-      cutoff: 620, resonance: 1.4, filterEnvAmount: 0.12,
-      attack: 0.004, decay: 0.25, sustain: 0.9, release: 0.05,
-      filterAttack: 0.004, filterDecay: 0.2, filterSustain: 0.7, filterRelease: 0.06,
+      subLevel: 1.1, noiseLevel: 0,
+      cutoff: 300, resonance: 0.7, filterEnvAmount: 0.03,
+      attack: 0.006, decay: 0.25, sustain: 0.95, release: 0.06,
+      filterAttack: 0.006, filterDecay: 0.2, filterSustain: 0.8, filterRelease: 0.06,
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
-      chorusMix: 0, drive: 0.3, pan: 0, reverbSend: 0, delaySend: 0,
+      chorusMix: 0, drive: 0.2, pan: 0, reverbSend: 0, delaySend: 0,
     },
-        'Source Bass': {
+    'Source Bass': {
       ...DEFAULT_BASS_PARAMS,
       osc1Wave: 'sawtooth', osc2Wave: 'square', detune: 6,
       unison: 2, unisonDetune: 6,
@@ -541,9 +545,8 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   pad: {
     // The same Polymoog voice with the envelope opened out — the sound Numan
     // described as the reason he bought the instrument.
-// Face My Face. The held E under the riff shows partials up to B6, so
-    // it is a bright saw rather than a filtered string; the chorus chords
-    // are the same sound.
+// Face My Face. The chorus chords: a wide, bright, sustained pad, read
+    // from the side channel, where its chord tones stand clear of the bass.
     'Mirror Pad': {
       ...DEFAULT_PAD_PARAMS,
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 10,
@@ -677,22 +680,24 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   },
 
   pluck: {
-// Face My Face. The riff's lower octave: the lead's patch, darker and
-    // without the unison, since it only has to thicken the line above it.
+// Face My Face, the riff's lower layer: the same line an octave down,
+    // and in the centre (at A4 the recording's side channel is 16 dB under
+    // its middle, where the upper layer's is 2). One saw pair, no unison,
+    // almost no chorus.
     'Mirror Riff Low': {
       ...DEFAULT_PLUCK_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 8,
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 6,
       unison: 1, unisonDetune: 0,
-      subLevel: 0, noiseLevel: 0.003,
-      cutoff: 1800, resonance: 1, filterEnvAmount: 0.18,
-      attack: 0.012, decay: 0.5, sustain: 0.7, release: 0.5,
-      filterAttack: 0.02, filterDecay: 0.4, filterSustain: 0.6, filterRelease: 0.4,
+      subLevel: 0, noiseLevel: 0.002,
+      cutoff: 2600, resonance: 0.8, filterEnvAmount: 0.08,
+      attack: 0.004, decay: 0.2, sustain: 0.75, release: 0.2,
+      filterAttack: 0.004, filterDecay: 0.25, filterSustain: 0.7, filterRelease: 0.2,
       vibratoRate: 0, vibratoDepth: 0,
-      chorusMix: 0.5, drive: 0.06, pan: 0,
-      reverbSend: 0.35, delaySend: 0.18,
+      chorusMix: 0.1, drive: 0.06, pan: 0,
+      reverbSend: 0.2, delaySend: 0.1,
       polyphony: 4,
     },
-        // Original, for the piano module. A struck and decaying tone rather than
+    // Original, for the piano module. A struck and decaying tone rather than
     // a model of a piano: a triangle for the body and a quiet saw for the
     // hammer's brightness, with the filter closing faster than the level
     // falls, because the upper partials of a struck string die away faster
@@ -885,17 +890,18 @@ export const SONG_PRESETS: readonly SongPreset[] = [
   },
   {
     name: 'Face My Face',
-    note: 'Voiced for the transcription of Copperboots\' "Face My Face" against measurements of the recording (band balance, stereo width, level), not copied from its instruments, which are not known here: a bright sustaining riff, a saw pad, a held bass with its sub-octave, a plain kit pumping the mix on every kick.',
+    note: 'Built for the transcription of Copperboots\' "Face My Face" from what its recording shows of each sound: a two-layer saw riff, wide above and centred below; a wide saw pad; a dark held bass that is half sub-octave; a kick that falls from 130 Hz in 25 ms and is gone in a tenth of a second; a dry snare tuned to 156 Hz. Not the session\'s own presets.',
     lead: 'Mirror Riff', bass: 'Mirror Bass', pad: 'Mirror Pad', pluck: 'Mirror Riff Low',
     fx: {
       reverbMix: 0.38, reverbSize: 2.2, reverbDamp: 0.4, reverbPreDelay: 0.025,
-      delayTime: 0.38, delayDivision: 0.75, delayFeedback: 0.3, delayMix: 0.6,
+      delayTime: 0.25, delayDivision: 0.5, delayFeedback: 0.3, delayMix: 0.7,
       delayDamp: 3000, delayPingPong: true,
       chorusMix: 0.9, phaserMix: 0, flangerMix: 0,
       sidechain: 0.2, sidechainRelease: 0.12,
       width: 0.78, lowShelf: -1, lowMid: -1.5, presence: 2.5, airShelf: 3.5, glue: 0.4, masterDrive: 0.2,
-      bassMono: 150, masterTrim: 0.46,
-      kickPitch: 120, kickDecay: 0.17, kickClick: 0.4,
+      bassMono: 150, masterTrim: 0.51,
+      kickPitch: 130, kickSweep: 0.025, kickDecay: 0.12, kickClick: 0.4,
+      snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25,
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },
   },
