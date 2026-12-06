@@ -568,8 +568,12 @@ songs/
 scripts/
   verifyEarworm.ts      the conformance suite
   measureMix.mjs        headless mix measurement
-  recording/            grid.py, features.py, compare.py: a recording's beat grid, its bar-by-bar
-                        features, and a render compared against it (Python, numpy + librosa)
+  recording/            a recording's beat grid (grid.py), its chart (chart.py), exact note
+                        onsets (onsets.py), what each sound measures like (sounds.py), a
+                        spectrogram with the grid on it, and a render compared against it
+                        (features.py, compare.py). Python: numpy, scipy, librosa, soundfile
+.claude/skills/
+  song-reverse-engineering/   the method for turning a recording into a built-in song, as a skill
 earworm.md              the specification everything above is checked against
 ```
 
