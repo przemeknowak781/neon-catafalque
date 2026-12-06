@@ -5,8 +5,8 @@
 **A darkwave sequencer that generates hooks against a written specification — and proves it did.**
 
 <sub>
-Twelve scales · twelve keys · seven song forms · eight progressions · forty synth patches · two written songs and two transcriptions · a piano that harmonises what you play<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 116 conformance checks · runs entirely in the browser, no server and no account
+Twelve scales · twelve keys · seven song forms · eight progressions · forty-two synth patches · two written songs and two transcriptions · a piano that harmonises what you play<br>
+Web Audio synthesis · a tape stage · MIDI and WAV export · 117 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   116 checks, 1944 generated songs
+...                                   117 checks, 1944 generated songs
 ```
 
 ---
@@ -70,7 +70,7 @@ something. The generator's own median is 3.31 bits.
 
 ## Sound
 
-Forty synth patches. Three reconstruct documented instruments and say so:
+Forty-two synth patches. Three reconstruct documented instruments and say so:
 
 - **Vox Humana** — the Polymoog 280A factory preset Gary Numan bought the
   instrument for, and the string part on *Cars* (1979). Chorused, near-still
@@ -162,7 +162,7 @@ octaves.
 
 | bank | count | examples |
 |---|---|---|
-| Instrument patches | 40 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
+| Instrument patches | 42 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
 | Song presets | 10 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had, Face My Face, The Quiet Queen |
 | Song forms | 9 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57), Face My Face (90), The Quiet Queen (196) |
 | Progressions | 8 | Descent, Lift, Plagal Fall, Rocking, Relative, Turnaround, Royal Road, Auto |
@@ -405,7 +405,8 @@ it was not composed to them.
 
 **The Quiet Queen** is the second transcription, also Copperboots', and the
 first made by following `.claude/skills/song-reverse-engineering` from its
-first step: one pass of measuring, five renders.
+first step. It took three versions, and the third is the first that was
+written from separated stems.
 
 It is 196 bars at 136.00 BPM on a single four-bar loop in G-sharp minor (G♯m,
 B, F♯, then E for six sixteenths and D♯ for ten; thirteen times the fourth
@@ -415,47 +416,79 @@ stroke before the bar line, and there is no hat. The kit is out in bars
 121–140, the voice sings alone in 165–172, bars 173–176 are silent, and the
 loop starts again at bar 179, two bars off its old count.
 
-Where the voice is alone a pitch tracker can follow it, so those eight bars
-are on the lead, a synth standing where the singer is. Everywhere else the
-voice is not transcribed.
+The first two versions were measured on the mix alone, and their author said
+of both that they did not sound like the song. They were right, and the
+figures did not show it: bass, kit and balance agreed with the recording,
+and a song is not recognised by those. The recording was then separated into
+voice, bass, drums and the rest with Demucs (htdemucs; Rouard, Massa and
+Défossez, "Hybrid Transformers for Music Source Separation", ICASSP 2023),
+and each stem read on its own. What that showed:
+
+- **The voice carries the tune and was missing.** Tracked with pYIN (Mauch
+  and Dixon, ICASSP 2014) on the vocal stem, it sings two four-bar lines,
+  each block of the song agreeing with one of them on 69 to 97% of its
+  sixteenths, and a third two-bar line in the ending. All three are on the
+  pluck track, on a synth: the pitches and lengths are the singer's, the
+  slides, the words and the timbre are not.
+- **The pad under the verses was invented.** The stem of everything else is
+  37 to 48 dB down under most sung verse blocks. The chords written there in
+  the earlier versions had been heard into the level of the mid band, which
+  the voice was filling. They are gone.
+- **A synth line nobody had written**: in the intro and wherever the voice
+  rests, one line in parallel fifths, G♯3 for a bar, D♯4 turning through E4
+  down to C♯4, then A♯3 G♯3 F♯3 A♯3. The fifth over A♯ is an F natural, the
+  one note outside the key.
+- **The lead**, D♯5 C♯5 B4 falling to A♯4 and F♯4 in octaves, is in six
+  blocks, and alone an octave higher in bars 137–140; it is near a triangle
+  (20 dB less above 2 kHz than below), not the bright saw it was given.
+- **The full section has a drone, not chords**: G♯ for a bar, F♯ for two.
+- **The song grows.** The bass stem is 3 dB quieter for the first twenty
+  bars than at the end, the voice 5 dB quieter in the first verse than in
+  the last section. Both are written as velocities.
+
+Each stem against the tracks that stand for it, rendered alone
+(`scripts/recording/stems.py`):
+
+| stem | level, recording / render | energy in the side channel |
+|---|---|---|
+| voice | −24.4 / about −24.4 dB | 27% / about 20% |
+| everything else (lead, line of fifths, drone) | −27.3 / about −26.5 dB | 50% / 39% |
+| bass | −20.0 / −20.5 dB | 0.1% / 0% |
+| drums | −24.7 / −24.1 dB | 1.0% / 0.3% |
+
+And the whole mix:
 
 | | recording | render |
 |---|---|---|
-| bass pitch class per bar | | the same in 96.9% of bars that are not silent |
-| low-band onset pattern per bar, cosine | | median 0.98 |
-| chroma per bar, cosine | | median 0.95, ten bars under 0.8 (the silent bars and the voice's) |
-| level per bar, over the 190 bars that are not silent | | correlation 0.85, mean offset +0.3 dB |
-| bass octave partial against the whole mix | −4.7 dB | −4.4 dB |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 44 / 28 / 17 / 7 / 5% |
-| side energy | 12.6% | 11.5% |
-| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −14.9 LUFS, −2.2 dBTP |
+| bass pitch class per bar | | the same in 95.8% of bars that are not silent |
+| low-band onset pattern per bar, cosine | | median 0.97 |
+| chroma per bar, cosine | | median 0.97, two bars under 0.8 |
+| level per bar, over the 190 bars that are not silent | | correlation 0.90, mean offset −0.3 dB |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 43 / 29 / 17 / 7 / 5% |
+| side energy | 12.6% | 11.1% |
+| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −15.6 LUFS, −2.2 dBTP |
 
-**It does not yet sound like the song**, and its author said so. Every figure
-in the table is about the bass, the kit and the balance, and a song is not
-recognised by those. The first version had no lead synth at all: the line
-that carries the tune, D♯5 C♯5 B4 falling to A♯4 and F♯4, doubled in
-octaves and wide, had been taken for a louder pad. Read from the side
-channel as the difference between the blocks that have it and those that
-do not, it is now written in the six four-bar blocks where it stands 4.2 to
-4.8 times over what is around it, at the level those blocks measure (side
-channel −23.2 dB against the recording's −22.7). From bar 137 on something
-of it shows, too faintly to write. The voice, which carries the rest of the
-tune, is still missing everywhere but where it sings alone.
+What is still not the song, and no figure above says otherwise:
 
-What the skill did not foresee, and now says: the grid fit can land on an
-off-beat when most of a kick pattern is off the beat (here the whole chart
-was an eighth late until the snare and the chord changes showed it); a loop
+- A synth stands where a person sings. Above 6 kHz the voice line is 8 dB
+  short of the vocal stem: there are no consonants.
+- The high voice in bars 129–136 is not written (sparse, and it did not
+  track), nor whatever sounds 10 dB under the intro's level in the stem of
+  everything else under some verse blocks (29–36, 69–76, 101–108); it may be
+  the voice leaking into that stem.
+- The bass stem has nothing above 500 Hz and the rendered bass, through the
+  master's saturation, has; the snare is 8 dB over the drum stem between 500
+  and 2000 Hz.
+- A separated stem is an estimate. Demucs put part of the lead into the
+  vocal stem in three blocks, so the lead's level is known less well than
+  the rest.
+
+What the skill did not foresee the first time, and now says: the grid fit
+can land on an off-beat when most of a kick pattern is off the beat; a loop
 does not have to resume on its old count after a break; a kick's click reads
-as a hat above 13 kHz; and `sounds.py` measures the bass between the hits of
-a four-on-the-floor kick, so with any other pattern its sub figure includes
-the kick on both sides and only the comparison means anything. What it got
-right the first time: no drone was written without checking onsets, no hat
-was written, and the kit was weighed against the bars without it (it was
-4 dB too loud in the first render).
-
-Least certain: which bars the pad plays in and how loud (judged from band
-levels with a voice in the same band), the D♯ chord's third (left out), the
-kick's shape (it never sounds alone), and the snare above 4 kHz (8 dB short).
+as a hat above 13 kHz; `sounds.py` assumes four on the floor; and, the
+expensive one, **a mix cannot tell a voice from a pad in the same band:
+separate the stems first**.
 
 ## Keys: a piano that harmonises as you play
 
@@ -571,7 +604,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 116 conformance checks
+npm run verify:earworm   # the 117 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```

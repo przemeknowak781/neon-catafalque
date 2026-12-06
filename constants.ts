@@ -261,18 +261,34 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       polyphony: 6,
       filterDrive: 0.12, lowCut: 380,
     },
-// The Quiet Queen. A synth standing where a low voice sings alone: a
+// The Quiet Queen's lead, from the 'other' stem where it plays alone
+    // (bars 137-140): 20 dB less above 2 kHz than between 500 and 2000 Hz,
+    // so close to a triangle; wide, so chorused.
+    'Queen Lead': {
+      ...DEFAULT_LEAD_PARAMS,
+      osc1Wave: 'triangle', osc2Wave: 'triangle', detune: 8, drift: 3,
+      unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0.002,
+      cutoff: 2200, resonance: 0.8, filterEnvAmount: 0.05,
+      attack: 0.01, decay: 0.3, sustain: 0.85, release: 0.3,
+      filterAttack: 0.01, filterDecay: 0.3, filterSustain: 0.8, filterRelease: 0.3,
+      glide: 0, vibratoRate: 0, vibratoDepth: 0, vibratoDelay: 0, lfoToFilter: 0,
+      chorusMix: 0.85, drive: 0.03, pan: 0, reverbSend: 0.45, delaySend: 0.3, phaserSend: 0,
+      polyphony: 6, lowCut: 300,
+    },
+    // The Quiet Queen. A synth standing where a low voice sings alone: a
     // triangle and a sine, a slow attack, and vibrato that comes in late,
     // as a held sung note's does. Not an imitation of the singer.
     'Queen Voice': {
       ...DEFAULT_LEAD_PARAMS,
-      osc1Wave: 'triangle', osc2Wave: 'sine', detune: 4, drift: 3,
-      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.01,
-      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.1,
+      // The vocal stem holds as much between 500 and 2000 Hz as below 500,
+      // and 9 dB less above: a saw under a filter near 2.4 kHz, not a triangle.
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
+      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
+      cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
       attack: 0.05, decay: 0.4, sustain: 0.85, release: 0.25,
       filterAttack: 0.05, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
       glide: 60, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
-      chorusMix: 0.2, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
+      chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
     },
         // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
     // a chorused string-voice, not a filter sweep, so the filter barely moves
@@ -481,11 +497,12 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       ...DEFAULT_BASS_PARAMS,
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 5, drift: 1,
       unison: 1, unisonDetune: 0, subLevel: 0.15, noiseLevel: 0,
-      cutoff: 500, resonance: 1, filterEnvAmount: 0.06,
+      // The bass stem is 36 dB down above 500 Hz: a lower filter and little drive.
+      cutoff: 380, resonance: 1, filterEnvAmount: 0.06,
       attack: 0.004, decay: 0.3, sustain: 0.9, release: 0.06,
       filterAttack: 0.004, filterDecay: 0.15, filterSustain: 0.4, filterRelease: 0.06,
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
-      chorusMix: 0, drive: 0.25, pan: 0, reverbSend: 0, delaySend: 0,
+      chorusMix: 0, drive: 0.05, pan: 0, reverbSend: 0, delaySend: 0,
     },
         'Source Bass': {
       ...DEFAULT_BASS_PARAMS,
@@ -576,7 +593,22 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   pad: {
     // The same Polymoog voice with the envelope opened out — the sound Numan
     // described as the reason he bought the instrument.
-// Face My Face. The chorus chords: a wide, bright, sustained pad, read
+// The Quiet Queen's synth line in fifths and its drone: darker than
+    // the other song's pad (the stem is 16 dB down above 2 kHz) and quick
+    // enough to move in eighths.
+    'Queen Pad': {
+      ...DEFAULT_PAD_PARAMS,
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 10,
+      unison: 2, unisonDetune: 18, subLevel: 0, noiseLevel: 0.003,
+      cutoff: 1100, resonance: 0.8, filterEnvAmount: 0.05,
+      attack: 0.03, decay: 0.8, sustain: 0.9, release: 0.3,
+      filterAttack: 0.05, filterDecay: 1, filterSustain: 0.85, filterRelease: 0.3,
+      vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0.03,
+      chorusMix: 1, drive: 0.04, pan: 0,
+      reverbSend: 0.5, delaySend: 0.05, phaserSend: 0, flangerSend: 0,
+      polyphony: 8, lowCut: 300,
+    },
+    // Face My Face. The chorus chords: a wide, bright, sustained pad, read
     // from the side channel, where its chord tones stand clear of the bass.
     'Mirror Pad': {
       ...DEFAULT_PAD_PARAMS,
@@ -731,13 +763,15 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
 // The Quiet Queen: the voice's line, on the pluck track.
     'Queen Voice': {
       ...DEFAULT_PLUCK_PARAMS,
-      osc1Wave: 'triangle', osc2Wave: 'sine', detune: 4, drift: 3,
-      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.01,
-      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.1,
+      // The vocal stem holds as much between 500 and 2000 Hz as below 500,
+      // and 9 dB less above: a saw under a filter near 2.4 kHz, not a triangle.
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
+      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
+      cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
       attack: 0.05, decay: 0.4, sustain: 0.85, release: 0.25,
       filterAttack: 0.05, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
       glide: 60, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
-      chorusMix: 0.2, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
+      chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
     },
     // Original, for the piano module. A struck and decaying tone rather than
     // a model of a piano: a triangle for the body and a quiet saw for the
@@ -957,18 +991,20 @@ export const SONG_PRESETS: readonly SongPreset[] = [
   },
   {
     name: 'The Quiet Queen',
-    note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a wide pad, a dark kit without a hat, a soft lead standing where the voice sings alone. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
-    lead: 'Mirror Riff', bass: 'Queen Bass', pad: 'Mirror Pad', pluck: 'Queen Voice',
+    note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a dark line in fifths, a near-triangle lead, a dark kit without a hat, and a synth standing where the voice sings. Voiced against the separated stems. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
+    lead: 'Queen Lead', bass: 'Queen Bass', pad: 'Queen Pad', pluck: 'Queen Voice',
     fx: {
       reverbMix: 0.45, reverbSize: 2.6, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 250,
       delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.3, delayMix: 0.6, delayDamp: 2400, delayPingPong: true,
       chorusMix: 1, phaserMix: 0, flangerMix: 0,
       sidechain: 0.15, sidechainRelease: 0.1,
       width: 1.0, lowShelf: 0, lowMid: 0, presence: 0, airShelf: 1, glue: 0.4, masterDrive: 0.2,
-      bassMono: 150, masterTrim: 0.315, limiterThreshold: -6,
+      bassMono: 150, masterTrim: 0.31, limiterThreshold: -6,
       // No click: above 13 kHz the recording's kick strokes peak 60 dB down.
-      kickPitch: 130, kickSweep: 0.025, kickHold: 0.02, kickDecay: 0.1, kickClick: 0.02,
-      snareTone: 0.9, snareVerb: 0.5, snareClap: 0.2, snareNoise: 0.3, snareBand: 1400, snareRing: 0.06, snareWires: 0.06,
+      // From the drum stem: at 47 Hz within 10 ms, 3 dB down after 20 ms,
+      // 10 after 40, and a tail that holds near -15.
+      kickPitch: 75, kickSweep: 0.012, kickHold: 0.015, kickDecay: 0.2, kickClick: 0.02,
+      snareTone: 0.5, snareVerb: 0.5, snareClap: 0.2, snareNoise: 0.45, snareBand: 1400, snareRing: 0.06, snareWires: 0.06,
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },
   },

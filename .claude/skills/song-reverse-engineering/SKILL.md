@@ -63,6 +63,52 @@ level; then the drum onsets per sixteenth in four bands.
 - The bass octave from this view is unreliable. Read it from spectral peaks
   over a bar: a note with a sub-octave shows two peaks an octave apart.
 
+## 2a. Separate the stems, before writing any upper part
+
+A mix cannot tell a voice from a pad in the same band. In the second worked
+example two versions were written from the mix: both matched the recording's
+bass, kit and balance, both had chords under verses where no synth plays, and
+neither had the voice's tune. The author rejected both. Stems settled it in
+one pass. So do this as soon as the grid and the chart exist:
+
+```bash
+pip install demucs            # needs torch; about 3 min for a 6 min song on CPU
+python -m demucs -n htdemucs -o STEMS orig.wav   # vocals, other, bass, drums
+```
+
+Ask the user before installing or running it if the session requires
+permission for that; say why it is needed. Then, per stem:
+
+- **Level per four bars of every stem.** This is the form of the upper
+  parts: a stem 35 dB or more under its own loudest blocks is not playing.
+  Write a part only in the blocks where its stem sounds. It also shows the
+  song's dynamics (a bass 3 dB quieter in the first verse); write those as
+  velocities instead of one level per track.
+- **Vocals**: `librosa.pyin` on the vocal stem, median pitch per sixteenth,
+  per four-bar block. Cluster the blocks: take the clearest one as a
+  template, score every other block by the share of sixteenths that agree,
+  take the best block that does not agree as the next template. Write each
+  line once and list its blocks. The voice goes on a synth track and the
+  report says a synth stands where a person sings.
+- **Other**: chart its CQT per block type (median over the blocks of one
+  type), several pitches at once. Parallel intervals on every note (a fifth,
+  an octave) are one line on a patch with a second oscillator, not chords.
+  A lead that plays alone somewhere gives its timbre there: band balance of
+  that passage sets the waveform and the filter.
+- **Drums and bass**: the kick's envelope and pitch, the snare's bands and
+  the bass's spectrum are read from their stems directly, with nothing else
+  in the way.
+- **Check each part against its stem**, not only the mix against the mix:
+  render the tracks that stand for a stem alone (rebuild the bundle first;
+  `node scripts/measureMix.mjs` on its own uses a stale one) and run
+  `stems.py STEMS/htdemucs/orig SOLO BPM PHASE 0.05`. It prints level per
+  block, band balance and side share for each pair and stars every block
+  3 dB or more apart. Work the stars down before listening to the mix.
+
+Limits to state in the report: a stem is an estimate; parts leak (a lead in
+octaves landed partly in the vocal stem); a bass stem is cut off above about
+500 Hz by the separation itself as much as by the instrument.
+
 ## 3. Parts that are not in the centre
 
 `chart.py ... side` reads left minus right, which cancels bass, kick and lead
@@ -76,9 +122,9 @@ beat with a long tail.** Before writing any sustained note or drone, run
 onset times. In the worked example an eighth-note pedal was first written as a
 drone for exactly this reason.
 
-Where the voice sings alone (a breakdown), a pitch tracker can follow it:
-`librosa.pyin` on that passage, median pitch per sixteenth. Put that line on
-the lead for those bars only and say it is the voice's.
+Without stems, a pitch tracker can follow the voice only where it sings
+alone (a breakdown). That is a fallback: with stems (section 2a) it is
+tracked everywhere.
 
 `spectrogram.py` draws any passage with the grid on it. Look at the picture:
 curved, wavering lines are a voice; straight ones are synths. Octave

@@ -24,7 +24,7 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
-import { LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, QUEEN_VOICE, buildQueenTracks, queenBass } from '../songs/quietQueen';
+import { COUNTER_BLOCKS, DRONE_BLOCKS, LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
 import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
@@ -1202,8 +1202,18 @@ for (const song of BUILT_IN_SONGS) {
     tracks.every((t) => !t.steps || t.steps.length === QUEEN_STEPS));
   // G-sharp minor: G# A# B C# D# E F#.
   const KEY = new Set([8, 10, 11, 1, 3, 4, 6]);
-  const outside = all.filter((n) => !KEY.has(mod(noteToMidi(n.note), 12))).length;
-  record('second transcription: every note is in G-sharp minor', 'measured', 1.0, outside === 0, outside);
+  // One exception, measured: the synth line's parallel fifth over A#3 is an F natural.
+  const padIds = new Set(notesOn('pad'));
+  const outside = all.filter((n) => !KEY.has(mod(noteToMidi(n.note), 12)));
+  record('second transcription: every note is in G-sharp minor but the F over A-sharp in the line of fifths', 'measured', 1.0,
+    outside.length > 0 && outside.every((n) => n.note === 'F4' && padIds.has(n)), outside.length);
+  // The 'other' stem is silent under every sung verse block after the first.
+  const padNotes = notesOn('pad');
+  const synthUnder = [...VOICE_BLOCKS.A, ...VOICE_BLOCKS.B].filter((b) => b > 16 && b < 141)
+    .filter((b) => padNotes.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)).length;
+  record('second transcription: no synth under the sung verses, the line of fifths in the intro, a drone from bar 141', 'measured', 1.0,
+    synthUnder === 0 && COUNTER_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#3')) &&
+    DRONE_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 + 16 && n.note === 'F#4' && n.duration === 16)));
   const rootsOf = (b: number) => [...new Set(queenBass(b).map((x) => x[2]))].join(' ');
   const loop = (b: number) => [0, 1, 2, 3].map((k) => rootsOf(b + k)).join(' | ');
   record('second transcription: the loop is G#m, B, F#, E-D#, and starts again at bar 179', 'measured', 1.0,
@@ -1217,8 +1227,11 @@ for (const song of BUILT_IN_SONGS) {
     [0, 50, 119, 140, 159, 178, 193].every((b) => kicksIn(b) === '0,2,6,8,10') &&
     Array.from({ length: 20 }, (_, i) => kicksIn(120 + i)).every((x) => x === '') && hat.every((x) => !x.active));
   const voice = notesOn('pluck');
-  record('second transcription: the voice\'s line plays only where the voice is alone', 'measured', 1.0,
-    voice.length === QUEEN_VOICE.flat().length && voice.every((n) => n.startStep >= 164 * 16 && n.startStep < 173 * 16));
+  const sungBars = new Set(voice.map((n) => Math.floor(n.startStep / 64) * 4 + 1));
+  record('second transcription: the voice\'s lines play in the blocks the vocal stem sings them, and not under the lead', 'measured', 1.0,
+    VOICE_BLOCKS.A.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#3')) &&
+    VOICE_BLOCKS.B.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 + 14 && n.note === 'F#3')) &&
+    LEAD_BLOCKS.every((b) => !voice.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)) && sungBars.size > 20);
   // The lead: D#5 C#5 B4 falling to A#4 and F#4, in the six blocks that carry it.
   const leadNotes = notesOn('lead');
   const falls = LEAD_BLOCKS.every((first) => ['D#5', 'C#5', 'B4', 'A#4', 'F#4'].join() ===
