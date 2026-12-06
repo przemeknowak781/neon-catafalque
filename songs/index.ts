@@ -1,5 +1,6 @@
 import type { TapeAutomation, Track } from "../types";
 import { ANEMOIA_BPM, ANEMOIA_HOOK, ANEMOIA_STEPS, ANEMOIA_TAPE, anemoiaHarmony, buildAnemoiaTracks } from "./anemoia";
+import { QUEEN_BPM, QUEEN_STEPS, QUEEN_TAPE, buildQueenTracks } from "./quietQueen";
 import { FACE_BPM, FACE_STEPS, FACE_TAPE, buildFaceTracks } from "./faceMyFace";
 import {
   SUMMER_BPM, SUMMER_CHORUS_STARTS, SUMMER_SECTIONS, SUMMER_STEPS, SUMMER_TAPE, buildSummerTracks, summerHarmony,
@@ -104,6 +105,17 @@ export const BUILT_IN_SONGS: readonly BuiltInSong[] = [
     automation: FACE_TAPE,
     build: buildFaceTracks,
     generator: { key: 'A', mode: 'harmonic_minor', harmony: 'Auto' },
+  },
+  {
+    name: 'The Quiet Queen',
+    note: 'Copperboots\' "The Quiet Queen", transcribed from its recording. 136 BPM, G-sharp minor, 196 bars on one four-bar loop. The bass, the kit and the pad are restated, and the voice\'s line where it sings alone (bars 165-172), on a synth. The rest of the vocal is not.',
+    bpm: QUEEN_BPM,
+    totalSteps: QUEEN_STEPS,
+    arrangement: 'The Quiet Queen',
+    soundPreset: 'The Quiet Queen',
+    automation: QUEEN_TAPE,
+    build: buildQueenTracks,
+    generator: { key: 'G#', mode: 'aeolian', harmony: 'Auto' },
   },
 ];
 

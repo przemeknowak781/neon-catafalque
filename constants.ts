@@ -261,7 +261,20 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       polyphony: 6,
       filterDrive: 0.12, lowCut: 380,
     },
-    // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
+// The Quiet Queen. A synth standing where a low voice sings alone: a
+    // triangle and a sine, a slow attack, and vibrato that comes in late,
+    // as a held sung note's does. Not an imitation of the singer.
+    'Queen Voice': {
+      ...DEFAULT_LEAD_PARAMS,
+      osc1Wave: 'triangle', osc2Wave: 'sine', detune: 4, drift: 3,
+      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.01,
+      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.1,
+      attack: 0.05, decay: 0.4, sustain: 0.85, release: 0.25,
+      filterAttack: 0.05, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
+      glide: 60, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      chorusMix: 0.2, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
+    },
+        // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
     // a chorused string-voice, not a filter sweep, so the filter barely moves
     // and the character lives in the detuned stack and the modulation.
     'Vox Humana': {
@@ -459,7 +472,22 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
       chorusMix: 0, drive: 0.15, pan: 0, reverbSend: 0, delaySend: 0,
     },
-    'Source Bass': {
+// The Quiet Queen. The recording's bass has no sub-octave, and its
+    // spectral peaks are a fundamental and a second harmonic at 0.3 to 0.65
+    // of it with little above: a saw's first two partials (a saw's second
+    // is 0.5) under a filter at about 500 Hz. Leaner than the other song's
+    // bass, the sub oscillator almost off.
+    'Queen Bass': {
+      ...DEFAULT_BASS_PARAMS,
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 5, drift: 1,
+      unison: 1, unisonDetune: 0, subLevel: 0.15, noiseLevel: 0,
+      cutoff: 500, resonance: 1, filterEnvAmount: 0.06,
+      attack: 0.004, decay: 0.3, sustain: 0.9, release: 0.06,
+      filterAttack: 0.004, filterDecay: 0.15, filterSustain: 0.4, filterRelease: 0.06,
+      glide: 0, vibratoRate: 0, vibratoDepth: 0,
+      chorusMix: 0, drive: 0.25, pan: 0, reverbSend: 0, delaySend: 0,
+    },
+        'Source Bass': {
       ...DEFAULT_BASS_PARAMS,
       osc1Wave: 'sawtooth', osc2Wave: 'square', detune: 6,
       unison: 2, unisonDetune: 6,
@@ -914,6 +942,23 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       // recording has none; its author asked for one to sit between the
       // synths. Turn the Hiss knob to zero to hear it without.
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0.06, tapeTone: 0,
+    },
+  },
+  {
+    name: 'The Quiet Queen',
+    note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a wide pad, a dark kit without a hat, a soft lead standing where the voice sings alone. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
+    lead: 'Queen Voice', bass: 'Queen Bass', pad: 'Mirror Pad', pluck: 'Mirror Riff Low',
+    fx: {
+      reverbMix: 0.45, reverbSize: 2.6, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 250,
+      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.3, delayMix: 0.6, delayDamp: 2400, delayPingPong: true,
+      chorusMix: 1, phaserMix: 0, flangerMix: 0,
+      sidechain: 0.15, sidechainRelease: 0.1,
+      width: 1.0, lowShelf: 0, lowMid: 0, presence: 0, airShelf: 1, glue: 0.4, masterDrive: 0.2,
+      bassMono: 150, masterTrim: 0.315, limiterThreshold: -6,
+      // No click: above 13 kHz the recording's kick strokes peak 60 dB down.
+      kickPitch: 130, kickSweep: 0.025, kickHold: 0.02, kickDecay: 0.1, kickClick: 0.02,
+      snareTone: 0.9, snareVerb: 0.5, snareClap: 0.2, snareNoise: 0.3, snareBand: 1400, snareRing: 0.06, snareWires: 0.06,
+      tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },
   },
 ];

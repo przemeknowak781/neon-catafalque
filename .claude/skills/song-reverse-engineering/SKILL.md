@@ -6,9 +6,9 @@ description: Transcribe a recording (mp3/wav) into a built-in Neon Catafalque so
 # Song reverse engineering
 
 Turn a stereo recording into `songs/<name>.ts` plus a sound preset, and hold a
-render against the recording until the numbers agree. `songs/faceMyFace.ts`,
-the "Face My Face" section of `README.md` and the commits that built them are
-the worked example: read the song file's header before starting, and copy its
+render against the recording until the numbers agree. `songs/faceMyFace.ts`
+and `songs/quietQueen.ts`, their sections of `README.md` and the commits that
+built them are the worked examples: read the song file's header before starting, and copy its
 shape.
 
 The method is measure, write, render, compare, repeat. Never tune by guessing
@@ -36,9 +36,13 @@ and never report something as matched that was not measured on both sides.
 of a beat. A track made against a clock locks to two decimals; if it does not,
 stop and tell the user the grid cannot be trusted.
 
-Which beat starts the bar: `chart.py` prints how much chroma and the bass
+Which sixteenth starts the bar: `chart.py` prints how much chroma and the bass
 change going into each sixteenth. Both peak on the bar line. Shift the phase
-by whole beats until column 0 is the peak.
+until column 0 is the peak, by whatever it takes, not only whole beats: when
+most of a kick pattern is off the beat the fit lands on an off-beat and the
+whole chart is an eighth late. The tell is chords changing two sixteenths
+before every bar line and the snare on the wrong beats. After shifting, the
+snare (150-400 Hz and 6-11 kHz onsets) should be on sixteenths 4 and 12.
 
 ## 2. Chart and form
 
@@ -51,6 +55,11 @@ level; then the drum onsets per sixteenth in four bands.
   check the bars add up.
 - Break bars (bass or kick dropping out, level down) are part of the form:
   transcribe each one as found, they are rarely identical.
+- After a break a loop does not have to resume on its old count. Read where
+  it restarts from the chart, do not compute it from the bar number.
+- For a long song on one loop, the sections are in the upper parts: print
+  the level of the low, mid, high and side bands per four bars and segment
+  on that.
 - The bass octave from this view is unreliable. Read it from spectral peaks
   over a bar: a note with a sub-octave shows two peaks an octave apart.
 
@@ -67,6 +76,10 @@ beat with a long tail.** Before writing any sustained note or drone, run
 onset times. In the worked example an eighth-note pedal was first written as a
 drone for exactly this reason.
 
+Where the voice sings alone (a breakdown), a pitch tracker can follow it:
+`librosa.pyin` on that passage, median pitch per sixteenth. Put that line on
+the lead for those bars only and say it is the voice's.
+
 `spectrogram.py` draws any passage with the grid on it. Look at the picture:
 curved, wavering lines are a voice; straight ones are synths. Octave
 doublings and harmonics of a lower part look alike: check levels in mid and
@@ -75,7 +88,9 @@ side before deciding which octave is the part.
 ## 4. What is a drum and what is not
 
 - A hat exists only if the off-beat (or sixteenth) peaks above 13 kHz stand
-  clear of the positions between them (`sounds.py`). Ticks in the 6–9 kHz band
+  clear of the positions between them (`sounds.py`). In a render, a kick's
+  click reads the same way: if the render shows a hat the file does not
+  have, turn `kickClick` down. Ticks in the 6–9 kHz band
   on a part's own rhythm are that part's attacks, not a hat.
 - Activity at 1–6 kHz in a break is as likely a voice as a fill. If it cannot
   be told apart, leave it out or mark it as a guess in the file.
@@ -97,6 +112,7 @@ absent, not approximated.
 
 ## 6. Sounds, one at a time
 
+A full render takes about 0.4 s per second of song; budget for five or six.
 Render with `npm run mix -- out.wav --builtin "NAME" --bars 0` (or `--bars 32`
 while iterating, `--only lead,pluck` for stems). Run `sounds.py` on recording
 and render and close the gaps:
@@ -104,6 +120,14 @@ and render and close the gaps:
 - **Kick**: match the level every 10 ms from the peak, not a decay time. A
   compressed kick stands at full level for tens of milliseconds and then
   falls: `kickHold`, `kickDecay`, `kickSweep`, `kickPitch`.
+- **The kit's weight**: compare bars with the kit against bars without it,
+  in the recording and in the render. If the kit adds 4 dB to a render's
+  bar and 0 to the recording's, the kick is too loud, whatever its shape.
+- `sounds.py` assumes a kick on every beat. With any other pattern its
+  windows contain kicks, so the sub and body figures include the kick on
+  both sides: compare them, do not read them as the bass's own. The bass's
+  own spectrum is then the spectral peaks over a bar (fundamental and
+  second harmonic), not those bands.
 - **Bass**: measure between the drum hits only. Across them the kick's low end
   is counted as the bass's sub and the bass comes out too dark and too quiet.
   Targets: octave band against the whole mix (track level), sub and body
@@ -128,7 +152,8 @@ as two renders of one engine).
 
 `features.py` on both, then `compare.py orig.npz render.npz -v`:
 
-- level per bar: find the bars that differ and why (a missing voice in the
+- level per bar: silent bars wreck the correlation, so compute it over the
+  bars that are not silent in either; then find the bars that differ and why (a missing voice in the
   breaks is expected; say so);
 - side energy: `width`;
 - integrated loudness and true peak (BS.1770): `masterTrim`,

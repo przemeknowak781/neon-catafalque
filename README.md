@@ -5,8 +5,8 @@
 **A darkwave sequencer that generates hooks against a written specification — and proves it did.**
 
 <sub>
-Twelve scales · twelve keys · seven song forms · eight progressions · thirty-seven synth patches · two written songs and a transcription · a piano that harmonises what you play<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 109 conformance checks · runs entirely in the browser, no server and no account
+Twelve scales · twelve keys · seven song forms · eight progressions · thirty-nine synth patches · two written songs and two transcriptions · a piano that harmonises what you play<br>
+Web Audio synthesis · a tape stage · MIDI and WAV export · 115 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   109 checks, 1944 generated songs
+...                                   115 checks, 1944 generated songs
 ```
 
 ---
@@ -70,7 +70,7 @@ something. The generator's own median is 3.31 bits.
 
 ## Sound
 
-Thirty-seven synth patches. Three reconstruct documented instruments and say so:
+Thirty-nine synth patches. Three reconstruct documented instruments and say so:
 
 - **Vox Humana** — the Polymoog 280A factory preset Gary Numan bought the
   instrument for, and the string part on *Cars* (1979). Chorused, near-still
@@ -162,13 +162,13 @@ octaves.
 
 | bank | count | examples |
 |---|---|---|
-| Instrument patches | 37 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
-| Song presets | 9 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had, Face My Face |
-| Song forms | 8 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57), Face My Face (90) |
+| Instrument patches | 39 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
+| Song presets | 10 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had, Face My Face, The Quiet Queen |
+| Song forms | 9 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57), Face My Face (90), The Quiet Queen (196) |
 | Progressions | 8 | Descent, Lift, Plagal Fall, Rocking, Relative, Turnaround, Royal Road, Auto |
 | Voice leading | 5 | Cantabile, Chorale, Angular, Drone, Soaring |
 
-All 320 combinations of form, progression and voice-leading style are swept by
+All 360 combinations of form, progression and voice-leading style are swept by
 the test suite and each one still has to keep a common contour, a singable
 range, one twist and its mode. Presets propose; the specification disposes.
 
@@ -403,6 +403,48 @@ Eleven checks in `verify:earworm` hold the file to the measured chart; the
 composition checks the two written songs pass are not applied to it, because
 it was not composed to them.
 
+**The Quiet Queen** is the second transcription, also Copperboots', and the
+first made by following `.claude/skills/song-reverse-engineering` from its
+first step: one pass of measuring, five renders.
+
+It is 196 bars at 136.00 BPM on a single four-bar loop in G-sharp minor (G♯m,
+B, F♯, then E for six sixteenths and D♯ for ten; thirteen times the fourth
+bar walks down E, D♯, C♯, B). The bass is struck on sixteenths 0, 6 and 12,
+the kick on 0, 2, 6, 8 and 10, the snare on beats two and four with a weaker
+stroke before the bar line, and there is no hat. The kit is out in bars
+121–140, the voice sings alone in 165–172, bars 173–176 are silent, and the
+loop starts again at bar 179, two bars off its old count.
+
+Where the voice is alone a pitch tracker can follow it, so those eight bars
+are on the lead, a synth standing where the singer is. Everywhere else the
+voice is not transcribed.
+
+| | recording | render |
+|---|---|---|
+| bass pitch class per bar | | the same in 96.9% of bars that are not silent |
+| low-band onset pattern per bar, cosine | | median 0.98 |
+| chroma per bar, cosine | | median 0.95, ten bars under 0.8 (the silent bars and the voice's) |
+| level per bar, over the 190 bars that are not silent | | correlation 0.85, mean offset +0.3 dB |
+| bass octave partial against the whole mix | −4.7 dB | −4.4 dB |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 44 / 28 / 17 / 7 / 5% |
+| side energy | 12.6% | 11.5% |
+| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −14.9 LUFS, −2.2 dBTP |
+
+What the skill did not foresee, and now says: the grid fit can land on an
+off-beat when most of a kick pattern is off the beat (here the whole chart
+was an eighth late until the snare and the chord changes showed it); a loop
+does not have to resume on its old count after a break; a kick's click reads
+as a hat above 13 kHz; and `sounds.py` measures the bass between the hits of
+a four-on-the-floor kick, so with any other pattern its sub figure includes
+the kick on both sides and only the comparison means anything. What it got
+right the first time: no drone was written without checking onsets, no hat
+was written, and the kit was weighed against the bars without it (it was
+4 dB too loud in the first render).
+
+Least certain: which bars the pad plays in and how loud (judged from band
+levels with a voice in the same band), the D♯ chord's third (left out), the
+kick's shape (it never sounds alone), and the snare above 4 kHz (8 dB short).
+
 ## Keys: a piano that harmonises as you play
 
 **Keys** (a tab above the sequencer, or at the bottom on a phone) is a keyboard
@@ -517,7 +559,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 109 conformance checks
+npm run verify:earworm   # the 115 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```
@@ -568,6 +610,7 @@ songs/
   anemoia.ts            the first written song: its score, harmony and tape moves
   summer.ts             the second
   faceMyFace.ts         Copperboots' "Face My Face", transcribed bar by bar from its recording
+  quietQueen.ts         "The Quiet Queen", the second transcription, made by following the skill
   arrangement.ts        song forms
   harmonyPresets.ts     progressions and voice-leading styles
 scripts/

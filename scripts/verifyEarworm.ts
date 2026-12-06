@@ -24,6 +24,7 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
+import { QUEEN_BPM, QUEEN_STEPS, QUEEN_VOICE, buildQueenTracks, queenBass } from '../songs/quietQueen';
 import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
@@ -1188,6 +1189,36 @@ for (const song of BUILT_IN_SONGS) {
   const lanes = ['hihat', 'snare', 'fx'].map((id) => tracks.find((t) => t.id === id)!.steps!);
   const introHits = lanes.reduce((n, lane) => n + lane.slice(0, 4 * 16).filter((x) => x.active).length, 0);
   record('transcription: no drums at all in the intro', 'measured', 1.0, introHits === 0, introHits);
+}
+
+// The second transcription, "The Quiet Queen": the same kind of checks.
+{
+  const tracks = buildQueenTracks();
+  const notesOn = (id: string) => tracks.find((t) => t.id === id)?.notes ?? [];
+  const all = tracks.flatMap((t) => t.notes ?? []);
+  record('second transcription: 196 bars at 136 BPM, every track on the grid', 'measured', 1.0,
+    QUEEN_BPM === 136 && QUEEN_STEPS === 196 * 16 &&
+    all.every((n) => n.startStep >= 0 && n.startStep + n.duration <= QUEEN_STEPS) &&
+    tracks.every((t) => !t.steps || t.steps.length === QUEEN_STEPS));
+  // G-sharp minor: G# A# B C# D# E F#.
+  const KEY = new Set([8, 10, 11, 1, 3, 4, 6]);
+  const outside = all.filter((n) => !KEY.has(mod(noteToMidi(n.note), 12))).length;
+  record('second transcription: every note is in G-sharp minor', 'measured', 1.0, outside === 0, outside);
+  const rootsOf = (b: number) => [...new Set(queenBass(b).map((x) => x[2]))].join(' ');
+  const loop = (b: number) => [0, 1, 2, 3].map((k) => rootsOf(b + k)).join(' | ');
+  record('second transcription: the loop is G#m, B, F#, E-D#, and starts again at bar 179', 'measured', 1.0,
+    [0, 4, 100, 140, 178, 190].every((b) => ['G# | B | F# | E D#', 'G# | B | F# | E D# C# B'].includes(loop(b))));
+  record('second transcription: no bass from bar 165 to 178', 'measured', 1.0,
+    Array.from({ length: 14 }, (_, i) => queenBass(164 + i).length).every((n) => n === 0));
+  const kick = tracks.find((t) => t.id === 'kick')!.steps!;
+  const hat = tracks.find((t) => t.id === 'hihat')!.steps!;
+  const kicksIn = (b: number) => [...Array(16).keys()].filter((x) => kick[b * 16 + x].active).join();
+  record('second transcription: kick on sixteenths 0, 2, 6, 8, 10, none in bars 121-140, and no hat anywhere', 'measured', 1.0,
+    [0, 50, 119, 140, 159, 178, 193].every((b) => kicksIn(b) === '0,2,6,8,10') &&
+    Array.from({ length: 20 }, (_, i) => kicksIn(120 + i)).every((x) => x === '') && hat.every((x) => !x.active));
+  const lead = notesOn('lead').filter((n) => n.startStep >= 164 * 16 && n.startStep < 172 * 16);
+  record('second transcription: the lead plays the voice\'s line only where the voice is alone', 'measured', 1.0,
+    lead.length === QUEEN_VOICE.flat().length && notesOn('lead').every((n) => n.startStep >= 164 * 16 && n.startStep < 178 * 16));
 }
 
 // --- live harmony ------------------------------------------------------------

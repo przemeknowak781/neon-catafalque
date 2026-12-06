@@ -109,6 +109,24 @@ export const ARRANGEMENT_PRESETS: readonly Arrangement[] = [
     ],
   },
   {
+    name: 'The Quiet Queen',
+    note: 'The form of the second transcribed song, as the level of each band per four bars divides it: one loop for 196 bars, the kit out at 121, the voice alone at 165, six bars of silence.',
+    sections: [
+      { kind: 'intro', label: 'INTRO', bars: 8, repeat: 0 },
+      { kind: 'verse', label: 'VERSE 1', bars: 40, repeat: 0 },
+      { kind: 'bridge', label: 'STRIPPED', bars: 8, repeat: 0 },
+      { kind: 'verse', label: 'VERSE 2', bars: 56, repeat: 1 },
+      { kind: 'bridge', label: 'STRIPPED', bars: 8, repeat: 1 },
+      { kind: 'bridge', label: 'NO KIT', bars: 20, repeat: 2 },
+      { kind: 'chorus', label: 'FULL', bars: 20, repeat: 0 },
+      { kind: 'bridge', label: 'BASS ALONE', bars: 4, repeat: 3 },
+      { kind: 'bridge', label: 'VOICE ALONE', bars: 8, repeat: 4 },
+      { kind: 'bridge', label: 'SILENCE', bars: 6, repeat: 5 },
+      { kind: 'chorus', label: 'RETURN', bars: 16, repeat: 1 },
+      { kind: 'outro', label: 'END', bars: 2, repeat: 0 },
+    ],
+  },
+  {
     name: 'Face My Face',
     note: 'The form of the transcribed song, as its level curve and harmony divide it: ninety bars, breaks on the eighth bar of most sections.',
     sections: [
