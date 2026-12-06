@@ -1,5 +1,6 @@
 import type { TapeAutomation, Track } from "../types";
 import { ANEMOIA_BPM, ANEMOIA_HOOK, ANEMOIA_STEPS, ANEMOIA_TAPE, anemoiaHarmony, buildAnemoiaTracks } from "./anemoia";
+import { FACE_BPM, FACE_STEPS, FACE_TAPE, buildFaceTracks } from "./faceMyFace";
 import {
   SUMMER_BPM, SUMMER_CHORUS_STARTS, SUMMER_SECTIONS, SUMMER_STEPS, SUMMER_TAPE, buildSummerTracks, summerHarmony,
 } from "./summer";
@@ -44,7 +45,13 @@ export interface BuiltInSong {
   build: () => Track[];
   /** Where the generator is pointed when the song loads. */
   generator: { key: string; mode: string; harmony: string };
-  analysis: SongAnalysis;
+  /**
+   * The shape and harmony the composition checks in verifyEarworm hold a
+   * written song to. Absent for a transcription: those checks are this
+   * project's rules for its own songs, and somebody else's song was not
+   * written to them.
+   */
+  analysis?: SongAnalysis;
 }
 
 export const BUILT_IN_SONGS: readonly BuiltInSong[] = [
@@ -86,6 +93,17 @@ export const BUILT_IN_SONGS: readonly BuiltInSong[] = [
       chords: 'lead',
       finalChorusLifts: false,
     },
+  },
+  {
+    name: 'Face My Face (after Copperboots)',
+    note: 'A transcription, not a composition of this project: Copperboots\' "Face My Face" as measured from a recording. 118 BPM, A minor, ninety bars. The riff, the drone, the chorus pad, the bass and the drum machine are restated; the vocal is not. The song is its authors\'.',
+    bpm: FACE_BPM,
+    totalSteps: FACE_STEPS,
+    arrangement: 'Face My Face',
+    soundPreset: 'Face My Face',
+    automation: FACE_TAPE,
+    build: buildFaceTracks,
+    generator: { key: 'A', mode: 'harmonic_minor', harmony: 'Auto' },
   },
 ];
 

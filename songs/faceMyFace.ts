@@ -1,0 +1,342 @@
+import type { NoteEvent, SequencerStep, TapeAutomation, Track, TrackType } from "../types";
+import { MIX_LEVELS } from "../constants";
+import { STEPS_PER_BAR, bar, builder, midiOf } from "./score";
+
+/**
+ * FACE MY FACE — a transcription, not a composition.
+ *
+ * This is Copperboots' "Face My Face" as far as it could be measured from a
+ * stereo recording, set for this engine's four voices and its drum machine.
+ * Nothing in it was written for this project; the song is theirs. It is here
+ * as a study of how much of a record the instrument can restate, and every
+ * figure below is a measurement or is marked as a guess.
+ *
+ * How it was measured, with numpy and librosa (the grid fit and the
+ * comparison of a render against the recording are kept in
+ * scripts/recording/; the rest was read off spectra and spectrograms):
+ *
+ * - Tempo: a beat grid fitted to the low-band onsets over the whole track
+ *   locks at 118.00 BPM with no drift over 184 s, so the bar lines are exact.
+ *   Ninety bars and a tail.
+ * - Bar phase: chroma changes most (0.129 against 0.02-0.09) and the bass
+ *   changes note most often (64% of bars) going into grid step 0.
+ * - Harmony: the strongest low pitch per sixteenth, and beat-synchronous
+ *   chroma, bar by bar. A minor throughout. Verse: Am Am F F E E Am Am, the
+ *   E major (its G-sharp is in the riff). Chorus: Dm E Am F, Dm E F-G.
+ * - Bass: spectral peaks per bar at 55 and 110 Hz (A), 44 and 87 (F), 41
+ *   and 83 (E), 36.5 and 73 (D): a note in the second octave with a
+ *   sub-octave under it. Its level per sixteenth drops to a quarter on the
+ *   sixth sixteenth of every verse bar, and to a half on the fourteenth of
+ *   every second one: held notes re-struck there. In the chorus it holds.
+ * - Drums: low-band onsets on all four beats, 150-400 Hz onsets on two and
+ *   four, and a quieter 1.5-6 kHz tick on the off-beat eighths.
+ * - The riff: the side channel (left minus right) cancels the bass, the
+ *   kick and the voice, which are in the middle, and leaves a wide synth.
+ *   Alone in bars 1-4 it reads, in a spectrogram, as A5 held two beats with
+ *   C6 struck on beat two, then B5 held two beats with G-sharp 5 on beat
+ *   four, doubled an octave below, over an E held in three octaves. A
+ *   template of those four bars correlates above 0.8 with most verse bars.
+ *   From the second verse on, the E bars read G-sharp, B, B, G-sharp.
+ * - The chorus pad: side-channel chroma per bar, and the voicings from the
+ *   spectrogram (D4 A4 D5 F5 and so on).
+ *
+ * What is not here:
+ *
+ * - The voice. There is a low sung vocal in the middle of the mix; its
+ *   fundamentals share the bass's harmonics, and without separating the
+ *   stems no pitch track of it could be trusted. The words and the tune are
+ *   also the part of a song that is most its author's. Neither is restated.
+ * - The fills. The break bars show 1.5-6 kHz activity in their second half
+ *   that could be a snare fill, a voice or both; a short snare figure stands
+ *   in for it and is a guess.
+ * - The sounds. The patches are voiced to the measured band balance, not
+ *   copied from anything: nobody here knows what the record was made with.
+ */
+
+export const FACE_BPM = 118;
+const BARS = 90;
+export const FACE_STEPS = BARS * STEPS_PER_BAR;
+
+// --- form -------------------------------------------------------------------
+
+type SectionType = 'intro' | 'groove' | 'verse' | 'chorus' | 'riff' | 'outro';
+/** The form, in bars, as the level curve and the harmony divide it. */
+export const FACE_FORM: readonly { type: SectionType; label: string; bars: number }[] = [
+  { type: 'intro', label: 'INTRO', bars: 4 },
+  { type: 'groove', label: 'GROOVE', bars: 8 },
+  { type: 'verse', label: 'VERSE 1', bars: 8 },
+  { type: 'chorus', label: 'CHORUS 1', bars: 8 },
+  { type: 'riff', label: 'RIFF', bars: 4 },
+  { type: 'verse', label: 'VERSE 2', bars: 8 },
+  { type: 'verse', label: 'VERSE 2B', bars: 8 },
+  { type: 'chorus', label: 'CHORUS 2', bars: 8 },
+  { type: 'chorus', label: 'CHORUS 3', bars: 8 },
+  { type: 'riff', label: 'RIFF', bars: 3 },
+  { type: 'verse', label: 'VERSE 3', bars: 8 },
+  { type: 'verse', label: 'VERSE 3B', bars: 8 },
+  { type: 'outro', label: 'OUTRO', bars: 7 },
+];
+
+// --- the score, bar by bar ----------------------------------------------------
+
+type Root = 'A' | 'F' | 'E' | 'D' | 'G';
+type RiffShape = 'tonic' | 'dominant' | null;
+/** How the bass plays a bar: [step, length] pairs on the bar's root. */
+type BassFigure = readonly (readonly [number, number])[];
+
+interface BarScore {
+  /** One root, or two for the bar that splits F and G. */
+  roots: readonly Root[];
+  bass: BassFigure;
+  riff: RiffShape;
+  /** The E held under the riff. */
+  drone: boolean;
+  /** The chorus pad's chord, by root; null where there is none. */
+  pad: readonly Root[] | null;
+  kick: readonly number[];
+  snare: readonly number[];
+  hats: boolean;
+  /** A snare figure in the bar's last beat. A guess: see the header. */
+  fill: boolean;
+  /** Relative level of the synths in this bar, for the intro's fade-in. */
+  level: number;
+}
+
+const FOUR = [0, 4, 8, 12] as const;
+const BACKBEAT = [4, 12] as const;
+/** The verse bass: held, re-struck on the seventh sixteenth, and in every second bar on the fifteenth too. */
+const VERSE_A: BassFigure = [[0, 5], [6, 10]];
+const VERSE_B: BassFigure = [[0, 5], [6, 7], [14, 2]];
+const HOLD: BassFigure = [[0, 16]];
+
+const VERSE_ROOTS: readonly Root[] = ['A', 'A', 'F', 'F', 'E', 'E', 'A', 'A'];
+const CHORUS_ROOTS: readonly (readonly Root[])[] = [['D'], ['E'], ['A'], ['F'], ['D'], ['E'], ['F', 'G'], ['A']];
+
+function groove(root: Root, second: boolean, riff: RiffShape): BarScore {
+  return {
+    roots: [root], bass: second ? VERSE_B : VERSE_A, riff, drone: true, pad: null,
+    kick: FOUR, snare: BACKBEAT, hats: true, fill: false, level: 1,
+  };
+}
+
+/** A break: the downbeat, then the bar left to the voice. `beats` is how long the bass and kick carry on. */
+function breakBar(root: Root, bassSteps: number, kick: readonly number[], keep: { riff?: boolean; drone?: boolean; fill?: boolean; snare?: boolean }): BarScore {
+  return {
+    roots: [root], bass: bassSteps > 0 ? [[0, bassSteps]] : [], riff: keep.riff ? 'tonic' : null,
+    drone: keep.drone ?? false, pad: null, kick, snare: keep.snare ? BACKBEAT : [], hats: keep.snare ?? false,
+    fill: keep.fill ?? false, level: 1,
+  };
+}
+
+function buildScore(): BarScore[] {
+  const score: BarScore[] = [];
+  let verses = 0;
+  let choruses = 0;
+  let riffs = 0;
+  for (const section of FACE_FORM) {
+    for (let i = 0; i < section.bars; i++) {
+      if (section.type === 'intro') {
+        // The riff alone, fading in: the recording's bars measure -38, -31,
+        // -29 and -22 dB against -17 for the groove that follows.
+        score.push({
+          roots: ['A'], bass: [], riff: 'tonic', drone: true, pad: null, kick: [], snare: [],
+          hats: i >= 1, fill: i === 3, level: [0.17, 0.4, 0.5, 0.9][i],
+        });
+      } else if (section.type === 'groove' || section.type === 'verse') {
+        const root = VERSE_ROOTS[i];
+        // The first time through, the riff ignores the chords. From the
+        // second, it takes the dominant's own notes over E.
+        const riff: RiffShape = section.type === 'verse' && root === 'E' ? 'dominant' : 'tonic';
+        if (i < 7) { score.push(groove(root, i % 2 === 1, riff)); continue; }
+        // The eighth bar of every verse but the last is a break, each a
+        // little different, as measured.
+        const which = section.type === 'groove' ? 0 : ++verses;
+        if (which === 0) score.push(breakBar('A', 4, FOUR, { riff: true, drone: true, snare: true }));
+        else if (which === 1) score.push(breakBar('A', 4, [0, 4], { riff: true, drone: true, fill: true }));
+        else if (which === 2) score.push(breakBar('A', 3, [0], { fill: true }));
+        else if (which === 3) score.push(breakBar('A', 3, [0], { drone: true, fill: true }));
+        else if (which === 4) score.push(breakBar('A', 1, [0], { fill: true }));
+        else score.push(groove('A', true, 'tonic'));
+      } else if (section.type === 'chorus') {
+        const roots = CHORUS_ROOTS[i];
+        if (i < 7) {
+          score.push({
+            roots, bass: roots.length === 2 ? [[0, 8], [8, 8]] : HOLD, riff: null, drone: false, pad: roots,
+            kick: FOUR, snare: BACKBEAT, hats: true, fill: false, level: 1,
+          });
+          continue;
+        }
+        // The chorus's eighth bar: the riff alone the first time, the tonic
+        // under the pad the second, and the riff back over the groove the third.
+        choruses++;
+        if (choruses === 1) score.push(breakBar('A', 0, [0], { riff: true, drone: true }));
+        else if (choruses === 2) score.push({ roots: ['A'], bass: HOLD, riff: null, drone: false, pad: ['A'], kick: FOUR, snare: BACKBEAT, hats: true, fill: false, level: 1 });
+        else score.push({ ...groove('A', false, 'tonic'), bass: HOLD });
+      } else if (section.type === 'riff') {
+        // Am, Am, F and a break: the first interlude is four bars, the
+        // second three, because the chorus before it already played the
+        // first of them.
+        const roots: Root[] = section.bars === 4 ? ['A', 'A', 'F'] : ['A', 'F'];
+        if (i < roots.length) score.push(groove(roots[i], i % 2 === 1, 'tonic'));
+        else score.push(breakBar(++riffs === 1 ? 'E' : 'G', 1, [0], {}));
+      } else {
+        // The outro is the chorus with the kit out and the bass thinned to
+        // single notes, which is how its low end measures.
+        const roots = CHORUS_ROOTS[i];
+        const sparse: BassFigure[] = [
+          [[0, 9]], [[0, 2]], [[5, 1], [14, 1]], [[0, 4], [13, 1]], [[0, 15]], [[0, 2], [6, 7], [15, 1]], [[0, 8], [13, 2]],
+        ];
+        score.push({ roots, bass: sparse[i], riff: null, drone: false, pad: roots, kick: [], snare: [], hats: false, fill: false, level: 0.8 - i * 0.05 });
+      }
+    }
+  }
+  return score;
+}
+
+// --- pitches ------------------------------------------------------------------
+
+/** Bass notes in the second octave; the patch puts the sub-octave under them. */
+const BASS_PITCH: Record<Root, string> = { A: 'A2', F: 'F2', E: 'E2', D: 'D2', G: 'G2' };
+/** The pad's chords as the side channel shows them, root at the bottom. */
+const PAD_VOICING: Record<Root, readonly string[]> = {
+  D: ['D4', 'A4', 'D5', 'F5'],
+  E: ['E4', 'B4', 'E5', 'G#5'],
+  A: ['E4', 'A4', 'C5', 'E5'],
+  F: ['F4', 'C5', 'F5', 'A5'],
+  G: ['G4', 'B4', 'D5', 'G5'],
+};
+/** The riff: [step, pitch, length]. Two held notes, each with a quarter struck over it. */
+const RIFF: Record<'tonic' | 'dominant', readonly (readonly [number, string, number])[]> = {
+  tonic: [[0, 'A5', 8], [4, 'C6', 4], [8, 'B5', 8], [12, 'G#5', 4]],
+  dominant: [[0, 'G#5', 8], [4, 'B5', 4], [8, 'B5', 8], [12, 'G#5', 4]],
+};
+const DRONE = ['E4', 'E5'] as const;
+
+/** The chord of each bar, for anything that wants to check the notes against it. */
+export function faceHarmony(): { bar: number; at: number; root: string; tones: number[] }[] {
+  const tones: Record<Root, string[]> = { A: ['A', 'C', 'E'], F: ['F', 'A', 'C'], E: ['E', 'G#', 'B'], D: ['D', 'F', 'A'], G: ['G', 'B', 'D'] };
+  return buildScore().flatMap((b, i) => b.roots.map((r, k) => ({
+    bar: i, at: k * 8, root: r, tones: tones[r].map((t) => midiOf(`${t}4`) % 12),
+  })));
+}
+
+// --- tracks -------------------------------------------------------------------
+
+function buildNotes(score: BarScore[]): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
+  const lead = builder('lead');
+  const pluck = builder('pluck');
+  const pad = builder('pad');
+  const bass = builder('bass');
+  score.forEach((b, i) => {
+    const at = bar(i);
+    if (b.riff) {
+      for (const [step, pitch, length] of RIFF[b.riff]) {
+        // The held notes a little louder than the struck ones: they are the line.
+        const v = (length >= 8 ? 0.86 : 0.74) * b.level;
+        lead.add(at + step, pitch, length, v);
+        // The octave below, which the recording has at roughly half the level.
+        pluck.add(at + step, midiOf(pitch) - 12, length, v * 0.6);
+      }
+    }
+    if (b.pad) {
+      b.pad.forEach((root, k) => {
+        const start = at + (b.pad!.length === 2 ? k * 8 : 0);
+        const length = b.pad!.length === 2 ? 8 : 16;
+        for (const pitch of PAD_VOICING[root]) pad.add(start, pitch, length, 0.8 * b.level);
+      });
+    }
+    b.bass.forEach(([step, length]) => {
+      const root = b.roots.length === 2 && step >= 8 ? b.roots[1] : b.roots[0];
+      bass.add(at + step, BASS_PITCH[root], length, step === 0 ? 0.95 : 0.88);
+    });
+  });
+  // The drone: one held note per unbroken run of bars at one level, not one
+  // per bar, so it does not re-attack on every barline (it does through the
+  // intro, where each bar is louder than the last). It enters an eighth into
+  // the song.
+  let run: { start: number; level: number } | null = null;
+  score.forEach((b, i) => {
+    if (b.drone && !run) run = { start: i === 0 ? 2 : bar(i), level: b.level };
+    const next = score[i + 1];
+    if (run && (!next || !next.drone || next.level !== run.level)) {
+      const end = bar(i + 1);
+      for (const pitch of DRONE) pad.add(run.start, pitch, end - run.start, (pitch === 'E4' ? 0.27 : 0.21) * run.level);
+      run = null;
+    }
+  });
+  return { lead: lead.notes, pluck: pluck.notes, pad: pad.notes, bass: bass.notes };
+}
+
+function buildDrums(score: BarScore[]): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]> {
+  const blank = (): SequencerStep[] => Array.from({ length: FACE_STEPS }, () => ({ active: false, velocity: 0 }));
+  const kick = blank(), snare = blank(), hihat = blank(), fx = blank();
+  const hit = (lane: SequencerStep[], step: number, velocity: number) => {
+    lane[step] = { active: true, velocity: Math.round(velocity * 1000) / 1000 };
+  };
+  score.forEach((b, i) => {
+    const at = bar(i);
+    for (const s of b.kick) hit(kick, at + s, s === 0 ? 1 : 0.94);
+    for (const s of b.snare) hit(snare, at + s, 0.92);
+    if (b.hats && b.kick.length === 0) {
+      // The intro: eighths, coming up with the riff.
+      for (let s = 0; s < 16; s += 2) hit(hihat, at + s, (s % 4 === 2 ? 0.34 : 0.2) * (0.5 + b.level));
+    } else if (b.hats) {
+      // The off-beat eighths only. On the beat the kick and snare cover
+      // whatever the hat is doing, so nothing was measured there.
+      for (const s of [2, 6, 10, 14]) hit(hihat, at + s, 0.5);
+    }
+    if (b.fill && b.kick.length === 0) {
+      // Bar 4, the build into the groove: a roll over the second half.
+      for (let s = 8; s < 16; s++) hit(snare, at + s, 0.22 + (s - 8) * 0.07);
+    } else if (b.fill) {
+      for (const [s, v] of [[12, 0.5], [14, 0.62], [15, 0.74]] as const) hit(snare, at + s, v);
+    }
+  });
+  return { kick, snare, hihat, fx };
+}
+
+const TRACK_META: Record<TrackType, { name: string; color: string }> = {
+  lead: { name: 'MIRROR RIFF', color: 'bg-neon-purple' },
+  pluck: { name: 'RIFF 8VB', color: 'bg-teal-500' },
+  pad: { name: 'MIRROR PAD', color: 'bg-blue-800' },
+  bass: { name: 'MIRROR BASS', color: 'bg-indigo-600' },
+  fx: { name: 'FX', color: 'bg-neon-pink' },
+  hihat: { name: 'HH', color: 'bg-yellow-400' },
+  snare: { name: 'SD', color: 'bg-cyan-400' },
+  kick: { name: 'BD', color: 'bg-red-500' },
+};
+
+/**
+ * Track levels, set against the recording rather than taken from the
+ * project's own mix: there the riff alone (bar 28) sits 7 dB under the full
+ * groove and the band below 120 Hz carries 41% of the level, so the bass and
+ * the kick lead and the synths sit well back.
+ */
+const FACE_LEVELS: Record<TrackType, number> = {
+  lead: 0.12, pluck: 0.125, pad: 0.2, bass: 0.36,
+  fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: MIX_LEVELS.snare, kick: 0.62,
+};
+
+/** No tape moves: the recording is a clean modern master. */
+export const FACE_TAPE: readonly TapeAutomation[] = [];
+
+export function buildFaceTracks(): Track[] {
+  const score = buildScore();
+  const notes = buildNotes(score);
+  const steps = buildDrums(score);
+  const order: TrackType[] = ['lead', 'pluck', 'pad', 'bass', 'fx', 'hihat', 'snare', 'kick'];
+  return order.map((id) => ({
+    id,
+    ...TRACK_META[id],
+    volume: FACE_LEVELS[id],
+    isCollapsed: id === 'pad',
+    isMuted: false,
+    isSoloed: false,
+    ...(id in notes
+      ? { notes: notes[id as keyof typeof notes] }
+      : { steps: steps[id as keyof typeof steps] }),
+  }));
+}
+
+/** The measured chart, for the checks: one root (or two) per bar, 0-based. */
+export const faceChart = (): readonly (readonly string[])[] => buildScore().map((b) => b.roots);

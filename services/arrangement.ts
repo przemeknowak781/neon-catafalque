@@ -109,6 +109,25 @@ export const ARRANGEMENT_PRESETS: readonly Arrangement[] = [
     ],
   },
   {
+    name: 'Face My Face',
+    note: 'The form of the transcribed song, as its level curve and harmony divide it: ninety bars, breaks on the eighth bar of most sections.',
+    sections: [
+      { kind: 'intro',  label: 'INTRO',    bars: 4, repeat: 0 },
+      { kind: 'verse',  label: 'GROOVE',   bars: 8, repeat: 0 },
+      { kind: 'verse',  label: 'VERSE 1',  bars: 8, repeat: 1 },
+      { kind: 'chorus', label: 'CHORUS 1', bars: 8, repeat: 0 },
+      { kind: 'bridge', label: 'RIFF',     bars: 4, repeat: 0 },
+      { kind: 'verse',  label: 'VERSE 2',  bars: 8, repeat: 2 },
+      { kind: 'verse',  label: 'VERSE 2B', bars: 8, repeat: 3 },
+      { kind: 'chorus', label: 'CHORUS 2', bars: 8, repeat: 1 },
+      { kind: 'chorus', label: 'CHORUS 3', bars: 8, repeat: 2 },
+      { kind: 'bridge', label: 'RIFF',     bars: 3, repeat: 1 },
+      { kind: 'verse',  label: 'VERSE 3',  bars: 8, repeat: 4 },
+      { kind: 'verse',  label: 'VERSE 3B', bars: 8, repeat: 5 },
+      { kind: 'outro',  label: 'OUTRO',    bars: 7, repeat: 0 },
+    ],
+  },
+  {
     name: 'The Summer We Never Had',
     note: 'The form of the second built-in song: one loop, one riff, a theme for a break, nothing else.',
     sections: [

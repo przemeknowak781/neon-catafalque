@@ -5,8 +5,8 @@
 **A darkwave sequencer that generates hooks against a written specification — and proves it did.**
 
 <sub>
-Twelve scales · twelve keys · seven song forms · eight progressions · thirty-three synth patches · two written songs · a piano that harmonises what you play<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 98 conformance checks · runs entirely in the browser, no server and no account
+Twelve scales · twelve keys · seven song forms · eight progressions · thirty-seven synth patches · two written songs and a transcription · a piano that harmonises what you play<br>
+Web Audio synthesis · a tape stage · MIDI and WAV export · 107 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   98 checks, 1944 generated songs
+...                                   107 checks, 1944 generated songs
 ```
 
 ---
@@ -70,7 +70,7 @@ something. The generator's own median is 3.31 bits.
 
 ## Sound
 
-Thirty-three synth patches. Three reconstruct documented instruments and say so:
+Thirty-seven synth patches. Three reconstruct documented instruments and say so:
 
 - **Vox Humana** — the Polymoog 280A factory preset Gary Numan bought the
   instrument for, and the string part on *Cars* (1979). Chorused, near-still
@@ -147,13 +147,13 @@ octaves.
 
 | bank | count | examples |
 |---|---|---|
-| Instrument patches | 33 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
-| Song presets | 8 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had |
-| Song forms | 7 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57) |
+| Instrument patches | 37 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
+| Song presets | 9 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had, Face My Face |
+| Song forms | 8 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57), Face My Face (90) |
 | Progressions | 8 | Descent, Lift, Plagal Fall, Rocking, Relative, Turnaround, Royal Road, Auto |
 | Voice leading | 5 | Cantabile, Chorale, Angular, Drone, Soaring |
 
-All 280 combinations of form, progression and voice-leading style are swept by
+All 320 combinations of form, progression and voice-leading style are swept by
 the test suite and each one still has to keep a common contour, a singable
 range, one twist and its mode. Presets propose; the specification disposes.
 
@@ -261,6 +261,50 @@ a true peak under -1 dBTP, the bass mono below 150 Hz.
 Arousal predicted music-evoked nostalgia in Barrett et al. (2010). Nineteen
 checks of its own in `verify:earworm`, and the shared song checks, which
 both songs pass.
+
+**Face My Face (after Copperboots)** is not written here at all. It is a
+transcription: Copperboots' "Face My Face" as far as it could be measured from
+a stereo recording and restated on this engine's four voices and drum machine.
+The song is its authors'; it is in the repository as a study of how much of a
+record the instrument can say back, and whether it belongs in a release is
+their question to answer, not this project's.
+
+What was measured, and how:
+
+| | |
+|---|---|
+| tempo | a beat grid fitted to the low-band onsets of the whole file locks at 118.00 BPM, ninety bars (`scripts/recording/grid.py`) |
+| key and chords | the strongest low pitch per sixteenth and chroma per bar: A minor; verse Am Am F F E E Am Am, the E major; chorus Dm E Am F, Dm E F–G |
+| bass | spectral peaks at 55 and 110 Hz for A, 44 and 87 for F, 41 and 83 for E: a second-octave note over its sub-octave, held, re-struck on the seventh sixteenth of each verse bar |
+| drums | low-band onsets on all four beats, 150–400 Hz onsets on two and four, a quieter tick on the off-beat eighths |
+| the riff | the side channel (left minus right) cancels the bass, the kick and the voice and leaves a wide synth: A5 held two beats with C6 struck on beat two, B5 held with G♯5 on beat four, an octave doubling, over a held E |
+| form | from the level curve and the harmony: breaks on the eighth bar of most sections, each a little different |
+
+A render of the transcription against the recording, bar by bar
+(`scripts/recording/features.py` and `compare.py`):
+
+| | |
+|---|---|
+| chroma per bar, cosine | median 0.97, no bar under 0.8 |
+| side-channel chroma per bar, cosine | median 0.97 |
+| bass pitch class | the same in all 79 bars where the bass holds one root (the other eleven have no bass, or split F and G) |
+| low-band onset pattern per bar, cosine | median 0.92 |
+| level per bar | correlation 0.94, mean offset −0.7 dB |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 37 / 25 / 18 / 10 / 10% |
+| side energy | recording 5.7%, render 7.6% |
+
+Those figures say the harmony, the rhythm and the balance agree. They do not
+say it sounds like the record, and it does not: **the voice is not there.**
+There is a low sung vocal in the middle of the mix whose fundamentals sit on
+the bass's harmonics, and without separating the stems no pitch track of it
+could be trusted; the words and the tune are also the part of a song that is
+most its author's. The fills in the break bars are a guess (the recording has
+activity there that could be a snare, a voice or both). And the four patches —
+Mirror Riff, Mirror Riff Low, Mirror Pad, Mirror Bass — are voiced to the
+measured spectrum, not copied from the record's instruments, which nobody
+here knows. Nine checks in `verify:earworm` hold the file to the measured
+chart; the composition checks the two written songs pass are not applied to
+it, because it was not composed to them.
 
 ## Keys: a piano that harmonises as you play
 
@@ -371,7 +415,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 98 conformance checks
+npm run verify:earworm   # the 107 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```
@@ -421,11 +465,14 @@ songs/
   score.ts              what the written songs share: spelling, chords, pad, harmoniser
   anemoia.ts            the first written song: its score, harmony and tape moves
   summer.ts             the second
+  faceMyFace.ts         a transcription of somebody else's song, bar by bar as measured
   arrangement.ts        song forms
   harmonyPresets.ts     progressions and voice-leading styles
 scripts/
   verifyEarworm.ts      the conformance suite
   measureMix.mjs        headless mix measurement
+  recording/            grid.py, features.py, compare.py: a recording's beat grid, its bar-by-bar
+                        features, and a render compared against it (Python, numpy + librosa)
 earworm.md              the specification everything above is checked against
 ```
 

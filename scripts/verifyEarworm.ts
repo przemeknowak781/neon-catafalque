@@ -24,6 +24,7 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
+import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
 } from '../services/arrangement';
@@ -1021,6 +1022,9 @@ record('same seed reproduces the same song', 'reproducibility', 1.0, determinist
 // Every written song: the structural checks a generated song gets, and the
 // harmony and texture rules both songs are written to.
 for (const song of BUILT_IN_SONGS) {
+  // A transcription carries no analysis: these are the project's rules for
+  // its own songs. It has its own checks below.
+  if (!song.analysis) continue;
   const tracks = song.build();
   const steps = song.totalSteps;
   const lane = (id: string) => tracks.find((t) => t.id === id)!;
@@ -1112,6 +1116,68 @@ for (const song of BUILT_IN_SONGS) {
   const full = chorusOnsets.filter(([, k]) => k >= 3).length;
   record('built-in song: the chord melody sounds in three voices', 'harmony', 1.0,
     chorusOnsets.length > 0 && full / chorusOnsets.length >= 0.9, Math.round((100 * full) / Math.max(1, chorusOnsets.length)));
+}
+
+// --- the transcription --------------------------------------------------------
+//
+// "Face My Face" is somebody else's song, restated from measurements of a
+// recording. The composition checks above do not apply to it. These hold the
+// file to what was measured, so an edit cannot quietly turn it into something
+// else: the grid, the key, the bass on the measured roots, the riff where the
+// recording has it.
+{
+  const tracks = buildFaceTracks();
+  const notesOn = (id: string) => tracks.find((t) => t.id === id)?.notes ?? [];
+  const all = tracks.flatMap((t) => t.notes ?? []);
+  const fits = all.every((n) => n.startStep >= 0 && n.startStep + n.duration <= FACE_STEPS) &&
+    tracks.every((t) => !t.steps || t.steps.length === FACE_STEPS);
+  record('transcription: every track fits its grid', 'structural', 1.0, fits);
+  record('transcription: ninety bars at 118 BPM, as the beat grid measured', 'measured', 1.0,
+    FACE_BPM === 118 && FACE_STEPS === 90 * 16 && FACE_FORM.reduce((s, x) => s + x.bars, 0) === 90);
+
+  // A minor with its raised seventh: A B C D E F G G#.
+  const KEY = new Set([9, 11, 0, 2, 4, 5, 7, 8]);
+  const outside = all.filter((n) => !KEY.has(mod(noteToMidi(n.note), 12))).length;
+  record('transcription: every note is in A minor or its raised seventh', 'measured', 1.0, outside === 0, outside);
+
+  const harmony = faceHarmony();
+  const rootAt = (step: number) => {
+    const b = Math.floor(step / 16);
+    const here = harmony.filter((h) => h.bar === b && h.at <= step % 16);
+    return here[here.length - 1].root;
+  };
+  const PCS: Record<string, number> = { A: 9, F: 5, E: 4, D: 2, G: 7 };
+  const bassNotes = notesOn('bass');
+  const offRoot = bassNotes.filter((n) => mod(noteToMidi(n.note), 12) !== PCS[rootAt(n.startStep)]).length;
+  record('transcription: the bass plays the measured root of every bar', 'measured', 1.0,
+    bassNotes.length > 0 && offRoot === 0, offRoot);
+
+  // The verse loop and the chorus, by root, as the bass and chroma read them.
+  const chart = (from: number, n: number) => Array.from({ length: n }, (_, k) =>
+    harmony.filter((h) => h.bar === from + k).map((h) => h.root).join('-')).join(' ');
+  record('transcription: the verse is Am Am F F E E Am Am', 'measured', 1.0,
+    [4, 12, 32, 40, 67, 75].every((b) => chart(b, 8) === 'A A F F E E A A'));
+  record('transcription: the chorus is Dm E Am F Dm E F-G', 'measured', 1.0,
+    [20, 48, 56, 83].every((b) => chart(b, 7) === 'D E A F D E F-G'));
+
+  // The riff: A, C, B, G sharp, one to a beat, in the intro and wherever
+  // the template of those bars matched the side channel; never under the
+  // chorus pad.
+  const lead = notesOn('lead');
+  const beatsOf = (b: number) => [0, 4, 8, 12].map((s) => lead.find((n) => n.startStep === b * 16 + s)?.note ?? '-').join(' ');
+  record('transcription: the riff is A C B G# on the beats', 'measured', 1.0,
+    [0, 1, 2, 3, 4, 27, 28, 63].every((b) => beatsOf(b) === 'A5 C6 B5 G#5'));
+  // Pad notes other than the held E are the chorus chords: F, A, B, C, D, G.
+  const chorusBars = new Set(notesOn('pad').filter((n) => !n.note.startsWith('E')).map((n) => Math.floor(n.startStep / 16)));
+  const clash = lead.filter((n) => chorusBars.has(Math.floor(n.startStep / 16))).length;
+  record('transcription: the riff rests where the chorus pad plays', 'measured', 1.0, chorusBars.size > 0 && clash === 0, clash);
+
+  // No kick in the intro or the outro; four to the bar in every full bar.
+  const kick = tracks.find((t) => t.id === 'kick')!.steps!;
+  const kicksIn = (b: number) => [...Array(16).keys()].filter((s) => kick[b * 16 + s].active);
+  const silentEnds = [0, 1, 2, 3, 83, 84, 85, 86, 87, 88, 89].every((b) => kicksIn(b).length === 0);
+  const four = [4, 5, 20, 21, 48, 60, 76, 82].every((b) => kicksIn(b).join() === '0,4,8,12');
+  record('transcription: kick on every beat, and none in the intro or the outro', 'measured', 1.0, silentEnds && four);
 }
 
 // --- live harmony ------------------------------------------------------------
