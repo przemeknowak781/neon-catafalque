@@ -440,21 +440,23 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   bass: {
     // The Blue Monday bassline: a Moog Source, monophonic, short and hard.
 // Face My Face. The recording's bass is a note in the second octave
-    // with its sub-octave at about the same level (55 and 110 Hz for A, 44
-    // and 87 for F) and very little above: the third and fifth harmonics of
-    // the sub are 10 and 28 dB down. Dark and round, held rather than
-    // plucked: saws under a filter at 300 Hz that barely moves, and the sub
-    // oscillator above its usual ceiling, because here it is half the sound.
+    // with its sub-octave at about the same level (between the drum hits the
+    // 45-65 Hz band is 1.7 dB under the 100-120 Hz one) and little above:
+    // the 150-300 Hz band is 10 dB down. Dark and round, but each note
+    // speaks: a triangle and a saw, so the second harmonic is there without
+    // a saw's full ladder; a filter at 250 Hz that opens for a twelfth of a
+    // second on the attack and closes again; and the sub oscillator above
+    // its usual ceiling, because here it is half the sound.
     'Mirror Bass': {
       ...DEFAULT_BASS_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 1,
+      osc1Wave: 'triangle', osc2Wave: 'sawtooth', detune: 4, drift: 1,
       unison: 1, unisonDetune: 0,
-      subLevel: 1.1, noiseLevel: 0,
-      cutoff: 300, resonance: 0.7, filterEnvAmount: 0.03,
-      attack: 0.006, decay: 0.25, sustain: 0.95, release: 0.06,
-      filterAttack: 0.006, filterDecay: 0.2, filterSustain: 0.8, filterRelease: 0.06,
+      subLevel: 1.95, noiseLevel: 0,
+      cutoff: 250, resonance: 0.7, filterEnvAmount: 0.08,
+      attack: 0.004, decay: 0.25, sustain: 0.95, release: 0.06,
+      filterAttack: 0.003, filterDecay: 0.08, filterSustain: 0.1, filterRelease: 0.06,
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
-      chorusMix: 0, drive: 0.2, pan: 0, reverbSend: 0, delaySend: 0,
+      chorusMix: 0, drive: 0.15, pan: 0, reverbSend: 0, delaySend: 0,
     },
     'Source Bass': {
       ...DEFAULT_BASS_PARAMS,
@@ -900,7 +902,7 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       sidechain: 0.2, sidechainRelease: 0.12,
       width: 0.78, lowShelf: -1, lowMid: -1.5, presence: 2.5, airShelf: 3.5, glue: 0.4, masterDrive: 0.2,
       bassMono: 150, masterTrim: 0.51,
-      kickPitch: 130, kickSweep: 0.025, kickDecay: 0.12, kickClick: 0.4,
+      kickPitch: 130, kickSweep: 0.025, kickHold: 0.022, kickDecay: 0.125, kickClick: 0.4,
       snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25,
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },

@@ -321,7 +321,7 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
  * the kick lead and the synths sit well back.
  */
 const FACE_LEVELS: Record<TrackType, number> = {
-  lead: 0.12, pluck: 0.125, pad: 0.2, bass: 0.36,
+  lead: 0.12, pluck: 0.125, pad: 0.2, bass: 0.3,
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: MIX_LEVELS.snare, kick: 0.62,
 };
 

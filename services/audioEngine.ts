@@ -134,7 +134,7 @@ export class AudioEngine {
   private gatedVerb: ConvolverNode | null = null;
   private gatedVerbHold = 0;
   /** Per-song drum voicing, from GlobalFXParams; absent fields keep the stock kit. */
-  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'hatDecay'> = {};
+  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'kickHold' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'hatDecay'> = {};
   /**
    * Tape stage, between the master saturation and the width stage. The mix
    * either bypasses it entirely (dry at unity, wet at zero, which is exact)
@@ -920,7 +920,7 @@ export class AudioEngine {
     }
     this.kit = {
       kickPitch: params.kickPitch, kickDecay: params.kickDecay, kickClick: params.kickClick,
-      kickSweep: params.kickSweep,
+      kickSweep: params.kickSweep, kickHold: params.kickHold,
       snareGate: params.snareGate, snareVerb: params.snareVerb, snareClap: params.snareClap,
       snareTone: params.snareTone, hatDecay: params.hatDecay,
     };
@@ -1477,6 +1477,11 @@ export class AudioEngine {
       body.frequency.setValueAtTime(this.kit.kickPitch ?? 165, t);
       body.frequency.exponentialRampToValueAtTime(48, t + (this.kit.kickSweep ?? 0.09));
       bodyGain.gain.setValueAtTime(level * 0.8, t);
+      // A compressed kick does not start decaying at once: it stands at full
+      // level for a few tens of milliseconds first, and that plateau is the
+      // punch. Without a hold this is the plain exponential it always was.
+      const kickHold = Math.max(0, Math.min(kickDecay - 0.01, this.kit.kickHold ?? 0));
+      if (kickHold > 0) bodyGain.gain.setValueAtTime(level * 0.8, t + kickHold);
       bodyGain.gain.exponentialRampToValueAtTime(0.001, t + kickDecay);
 
       // The click is what makes a kick audible on small speakers.

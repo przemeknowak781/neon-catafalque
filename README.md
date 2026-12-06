@@ -274,7 +274,7 @@ What was measured, and how:
 | key and chords | the strongest low pitch per sixteenth and chroma per bar: A minor; verse Am Am F F E E Am Am, the E major; chorus Dm E Am F, Dm E F–G |
 | the riff | eighth notes, a melody note on each beat and a return to E on each off-beat: A E C E B E G♯ E, in two layers an octave apart, the upper wide and the lower in the centre |
 | bass | a second-octave note over its sub-octave at about the same level and little above them; held, re-struck on the seventh sixteenth of each verse bar |
-| drums | kick on all four beats, falling from 130 Hz to 46 in 20 ms and 20 dB down in about 60; snare on two and four, its body at 156 Hz; a quieter tick on the off-beat eighths |
+| drums | kick on all four beats, falling from 130 Hz to 46 in 20 ms, standing at full level for about 30 ms and then dropping 14 dB in the next 30; snare on two and four, its body at 156 Hz; a quieter tick on the off-beat eighths |
 | form | from the level curve and the harmony: breaks on the eighth bar of most sections, each a little different |
 
 The riff is where the first transcription was wrong. It had the E as a held
@@ -295,20 +295,30 @@ render is held against it, sound by sound:
 | riff, upper layer, melody notes (bar 28, mid) | −23 to −32 dB | −29 to −31 dB |
 | riff, upper layer, the E | −31 to −37 dB | −31 to −40 dB |
 | riff, lower layer | −33 to −42 dB (one note −50) | −33 to −36 dB |
-| bass, sub against its octave | −3 dB | −3 dB |
-| kick, time to fall 20 dB | 57 ms | 57 ms |
+| bass between the drum hits, sub band against octave band | −1.7 dB | −2.3 dB |
+| bass between the drum hits, 150–300 Hz against octave band | −9.9 dB | −9.4 dB |
+| kick below 250 Hz, level 10 / 30 / 50 / 70 ms after its peak | −1 / −4 / −14 / −19 dB | −1 / −4 / −13 / −22 dB |
 
 and bar by bar (`scripts/recording/features.py` and `compare.py`):
 
 | | |
 |---|---|
-| chroma per bar, cosine | median 0.975, no bar under 0.8 |
+| chroma per bar, cosine | median 0.97, no bar under 0.8 |
 | side-channel chroma per bar, cosine | median 0.97 |
-| bass pitch class | the same in all 80 bars where there is a bass on one root (four intro bars and three breaks have none; three bars split F and G) |
+| bass pitch class | the same in all 79 bars where there is a bass on one root (four intro bars and four breaks have none or a single stab; three bars split F and G) |
 | low-band onset pattern per bar, cosine | median 0.96 |
-| level per bar | correlation 0.93; 0.97 outside the seven break bars, where the recording has a voice and the render has not |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 38 / 23 / 18 / 10 / 10% |
-| side energy | recording 5.7%, render 7.5% |
+| level per bar | correlation 0.96; 0.98 outside the seven break bars, where the recording has a voice and the render has not |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 44 / 22 / 15 / 9 / 9% |
+| side energy | recording 5.7%, render 5.6% |
+
+The second version of those sounds matched the kick's decay time and lost
+its punch: a kick that loses 20 dB in 57 ms as a plain exponential is 4 dB
+down within 10 ms, and the recording's is not. It stands at full level for
+about 30 ms and falls afterwards, the shape of a compressed kick, and that
+plateau is the punch. The engine's kick now takes an optional hold for it.
+The bass had the same fault in the other direction: measured between the drum
+hits rather than across them, its sub-octave was 4 dB too quiet, and its
+notes had no attack; it now has both.
 
 What is still missing: **the voice.** There is a low sung vocal in the middle
 of the mix whose fundamentals sit on the bass's harmonics, and without
