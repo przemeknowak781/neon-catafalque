@@ -29,7 +29,13 @@ import { STEPS_PER_BAR, bar, builder, midiOf } from "./score";
  *   of every verse bar, and to a half on the fourteenth of every second
  *   one: held notes re-struck there. In the chorus it holds.
  * - Drums: low-band onsets on all four beats, 150-400 Hz onsets on two and
- *   four, and a quieter 1.5-6 kHz tick on the off-beat eighths. The kick,
+ *   four, and a faint tick on the off-beat eighths. None of it in the intro:
+ *   the first transcription put an eighth-note hat and a snare roll there,
+ *   reading the riff's own attacks in the 6-9 kHz band as a hat. They peak
+ *   56 to 75 dB down; the hat written over them measured 35 to 50 dB
+ *   louder. The author said there is no hat there, and there is not. Bar 4
+ *   has two short bursts of noise between 1 and 10 kHz, at its second and
+ *   tenth sixteenths, and no drum; they are not restated. The kick,
  *   heard alone in bar 12, falls from 130 Hz to 46 within 20 ms and loses
  *   20 dB in about 60: short and tight. The snare's body is at 156 Hz.
  * - The riff: eighth notes, a melody note on each beat and a return to E on
@@ -140,11 +146,13 @@ function buildScore(): BarScore[] {
   for (const section of FACE_FORM) {
     for (let i = 0; i < section.bars; i++) {
       if (section.type === 'intro') {
-        // The riff alone, fading in: the recording's bars measure -38, -31,
-        // -29 and -22 dB against -17 for the groove that follows.
+        // The riff alone, coming up: the recording's bars measure -38, -31,
+        // -29 and -22 dB against -17 for the groove that follows. Much of
+        // that rise is a filter opening, which this engine cannot move
+        // during a song; here it is level alone.
         score.push({
           roots: ['A'], bass: [], riff: 'tonic', pad: null, kick: [], snare: [],
-          hats: i >= 1, fill: i === 3, level: [0.33, 0.46, 0.6, 1][i],
+          hats: false, fill: false, level: [0.28, 0.64, 0.75, 1][i],
         });
       } else if (section.type === 'groove' || section.type === 'verse') {
         const root = VERSE_ROOTS[i];
@@ -218,6 +226,8 @@ const RIFF: Record<'tonic' | 'dominant', readonly string[]> = {
   dominant: ['G#5', 'B5', 'B5', 'G#5'],
 };
 const PEDAL = 'E5';
+/** The hat's level: set so the render's off-beats measure as the recording's do above 13 kHz. */
+const HAT_LEVEL = 0.03;
 /**
  * The upper layer's E against its melody notes. In the recording it sits a
  * few dB under them (bar 28: -34 dB against -29); because the melody note
@@ -285,18 +295,14 @@ function buildDrums(score: BarScore[]): Record<'kick' | 'snare' | 'hihat' | 'fx'
     const at = bar(i);
     for (const s of b.kick) hit(kick, at + s, s === 0 ? 1 : 0.94);
     for (const s of b.snare) hit(snare, at + s, 0.92);
-    if (b.hats && b.kick.length === 0) {
-      // The intro: eighths, coming up with the riff.
-      for (let s = 0; s < 16; s += 2) hit(hihat, at + s, (s % 4 === 2 ? 0.34 : 0.2) * (0.5 + b.level));
-    } else if (b.hats) {
-      // The off-beat eighths only. On the beat the kick and snare cover
-      // whatever the hat is doing, so nothing was measured there.
-      for (const s of [2, 6, 10, 14]) hit(hihat, at + s, 0.5);
+    if (b.hats) {
+      // The off-beat eighths only, and barely there: above 13 kHz the
+      // recording's off-beats peak 45 dB down, 16 dB over the sixteenths
+      // between them and under the beats. On the beat the kick and snare
+      // cover whatever the hat is doing, so nothing was measured there.
+      for (const s of [2, 6, 10, 14]) hit(hihat, at + s, HAT_LEVEL);
     }
-    if (b.fill && b.kick.length === 0) {
-      // Bar 4, the build into the groove: a roll over the second half.
-      for (let s = 8; s < 16; s++) hit(snare, at + s, 0.22 + (s - 8) * 0.07);
-    } else if (b.fill) {
+    if (b.fill) {
       for (const [s, v] of [[12, 0.5], [14, 0.62], [15, 0.74]] as const) hit(snare, at + s, v);
     }
   });

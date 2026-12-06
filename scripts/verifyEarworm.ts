@@ -1184,6 +1184,10 @@ for (const song of BUILT_IN_SONGS) {
   const silentEnds = [0, 1, 2, 3, 83, 84, 85, 86, 87, 88, 89].every((b) => kicksIn(b).length === 0);
   const four = [4, 5, 20, 21, 48, 60, 76, 82].every((b) => kicksIn(b).join() === '0,4,8,12');
   record('transcription: kick on every beat, and none in the intro or the outro', 'measured', 1.0, silentEnds && four);
+  // The intro is the riff alone: no hat, no snare.
+  const lanes = ['hihat', 'snare', 'fx'].map((id) => tracks.find((t) => t.id === id)!.steps!);
+  const introHits = lanes.reduce((n, lane) => n + lane.slice(0, 4 * 16).filter((x) => x.active).length, 0);
+  record('transcription: no drums at all in the intro', 'measured', 1.0, introHits === 0, introHits);
 }
 
 // --- live harmony ------------------------------------------------------------

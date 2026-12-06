@@ -134,7 +134,7 @@ export class AudioEngine {
   private gatedVerb: ConvolverNode | null = null;
   private gatedVerbHold = 0;
   /** Per-song drum voicing, from GlobalFXParams; absent fields keep the stock kit. */
-  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'kickHold' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'hatDecay'> = {};
+  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'kickHold' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'snareNoise' | 'snareBand' | 'snareRing' | 'hatDecay'> = {};
   /**
    * Tape stage, between the master saturation and the width stage. The mix
    * either bypasses it entirely (dry at unity, wet at zero, which is exact)
@@ -922,7 +922,8 @@ export class AudioEngine {
       kickPitch: params.kickPitch, kickDecay: params.kickDecay, kickClick: params.kickClick,
       kickSweep: params.kickSweep, kickHold: params.kickHold,
       snareGate: params.snareGate, snareVerb: params.snareVerb, snareClap: params.snareClap,
-      snareTone: params.snareTone, hatDecay: params.hatDecay,
+      snareTone: params.snareTone, snareNoise: params.snareNoise, snareBand: params.snareBand, snareRing: params.snareRing,
+      hatDecay: params.hatDecay,
     };
 
     // Tape. Off unless something asks for it, and off means bypassed.
@@ -1517,17 +1518,17 @@ export class AudioEngine {
       noise.buffer = this.noiseBuffer;
       const band = this.ctx.createBiquadFilter();
       band.type = 'bandpass';
-      band.frequency.value = 1900;
+      band.frequency.value = this.kit.snareBand ?? 1900;
       band.Q.value = 0.7;
       const noiseGain = this.ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.62, t);
+      noiseGain.gain.setValueAtTime(this.kit.snareNoise ?? 0.62, t);
       noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
       noise.connect(band); band.connect(noiseGain); noiseGain.connect(out);
       noise.start(t); noise.stop(t + 0.2);
 
       // Tuned shell underneath, which is what stops it sounding like static.
       const tune = this.kit.snareTone ?? 1;
-      for (const [freq, gainValue, decay] of [[185, 0.4, 0.09], [331, 0.24, 0.06]] as const) {
+      for (const [freq, gainValue, decay] of [[185, 0.4, 0.09], [331, this.kit.snareRing ?? 0.24, 0.06]] as const) {
         const shell = this.ctx.createOscillator();
         shell.type = 'triangle';
         shell.frequency.setValueAtTime(freq * tune, t);

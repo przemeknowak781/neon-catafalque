@@ -903,7 +903,7 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       width: 0.78, lowShelf: -1, lowMid: -1.5, presence: 2.5, airShelf: 3.5, glue: 0.4, masterDrive: 0.2,
       bassMono: 150, masterTrim: 0.51,
       kickPitch: 130, kickSweep: 0.025, kickHold: 0.022, kickDecay: 0.125, kickClick: 0.4,
-      snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25,
+      snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25, snareNoise: 0.4, snareBand: 1500, snareRing: 0.1,
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },
   },

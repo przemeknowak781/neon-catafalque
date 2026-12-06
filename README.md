@@ -6,7 +6,7 @@
 
 <sub>
 Twelve scales · twelve keys · seven song forms · eight progressions · thirty-seven synth patches · two written songs and a transcription · a piano that harmonises what you play<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 108 conformance checks · runs entirely in the browser, no server and no account
+Web Audio synthesis · a tape stage · MIDI and WAV export · 109 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   108 checks, 1944 generated songs
+...                                   109 checks, 1944 generated songs
 ```
 
 ---
@@ -274,7 +274,7 @@ What was measured, and how:
 | key and chords | the strongest low pitch per sixteenth and chroma per bar: A minor; verse Am Am F F E E Am Am, the E major; chorus Dm E Am F, Dm E F–G |
 | the riff | eighth notes, a melody note on each beat and a return to E on each off-beat: A E C E B E G♯ E, in two layers an octave apart, the upper wide and the lower in the centre |
 | bass | a second-octave note over its sub-octave at about the same level and little above them; held, re-struck on the seventh sixteenth of each verse bar |
-| drums | kick on all four beats, falling from 130 Hz to 46 in 20 ms, standing at full level for about 30 ms and then dropping 14 dB in the next 30; snare on two and four, its body at 156 Hz; a quieter tick on the off-beat eighths |
+| drums | kick on all four beats, falling from 130 Hz to 46 in 20 ms, standing at full level for about 30 ms and then dropping 14 dB in the next 30; snare on two and four, its body at 156 Hz; a faint tick on the off-beat eighths, 45 dB down above 13 kHz; no drums at all in the intro |
 | form | from the level curve and the harmony: breaks on the eighth bar of most sections, each a little different |
 
 The riff is where the first transcription was wrong. It had the E as a held
@@ -307,9 +307,9 @@ and bar by bar (`scripts/recording/features.py` and `compare.py`):
 | side-channel chroma per bar, cosine | median 0.97 |
 | bass pitch class | the same in all 79 bars where there is a bass on one root (four intro bars and four breaks have none or a single stab; three bars split F and G) |
 | low-band onset pattern per bar, cosine | median 0.96 |
-| level per bar | correlation 0.96; 0.98 outside the seven break bars, where the recording has a voice and the render has not |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 44 / 22 / 15 / 9 / 9% |
-| side energy | recording 5.7%, render 5.6% |
+| level per bar | correlation 0.95; 0.97 outside the seven break bars, where the recording has a voice and the render has not |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 46 / 23 / 16 / 9 / 7% |
+| side energy | recording 5.7%, render 5.7% |
 
 The second version of those sounds matched the kick's decay time and lost
 its punch: a kick that loses 20 dB in 57 ms as a plain exponential is 4 dB
@@ -320,6 +320,18 @@ The bass had the same fault in the other direction: measured between the drum
 hits rather than across them, its sub-octave was 4 dB too quiet, and its
 notes had no attack; it now has both.
 
+The hat was the third thing wrong. The transcription had an eighth-note hat
+through the intro and a snare roll into the groove, and the same hat, loud,
+on every off-beat after that. The recording has neither in the intro: what
+ticks there in the 6–9 kHz band is the riff's own attacks, 56 to 75 dB down,
+and the hat written over them measured 35 to 50 dB louder. Its author said
+there is no hat there. In the groove the off-beat tick is real but faint,
+and the render's now measures −45 dB above 13 kHz against the recording's
+−45. With the hat no longer filling the top of the spectrum, the render's
+share above 6 kHz is 7% against the recording's 9%: that share was never
+the hat's. The snare got two controls it lacked, the level and the band of
+its noise, and sits within 2 dB of the recording's in five of seven bands.
+
 What is still missing: **the voice.** There is a low sung vocal in the middle
 of the mix whose fundamentals sit on the bass's harmonics, and without
 separating the stems no pitch track of it could be trusted. The fills in the
@@ -327,7 +339,7 @@ break bars are a guess (the recording has activity there that could be a
 snare, a voice or both). And the patches are reconstructions from harmonic
 levels, envelopes and width, not the session's own presets: the riff's third
 harmonic region, the bass above 150 Hz and the snare are the least certain.
-Ten checks in `verify:earworm` hold the file to the measured chart; the
+Eleven checks in `verify:earworm` hold the file to the measured chart; the
 composition checks the two written songs pass are not applied to it, because
 it was not composed to them.
 
@@ -440,7 +452,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 108 conformance checks
+npm run verify:earworm   # the 109 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```

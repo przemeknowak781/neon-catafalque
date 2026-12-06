@@ -171,6 +171,12 @@ export interface GlobalFXParams {
   snareClap?: number;
   /** Snare shell tuning multiplier. Default 1. */
   snareTone?: number;
+  /** Level of the snare's noise against its shell. Default 0.62. */
+  snareNoise?: number;
+  /** Centre of the snare's noise band, in Hz. Default 1900. */
+  snareBand?: number;
+  /** Level of the snare shell's upper tone (331 Hz at stock tuning). Default 0.24. */
+  snareRing?: number;
   /** Hi-hat decay in seconds. Default 0.07. */
   hatDecay?: number;
 }
