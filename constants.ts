@@ -904,7 +904,7 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       delayTime: 0.38, delayDivision: 0.75, delayFeedback: 0.36, delayMix: 0.85,
       delayDamp: 2400, delayPingPong: true,
       chorusMix: 0.9, phaserMix: 0, flangerMix: 0,
-      sidechain: 0.4, sidechainRelease: 0.09,
+      sidechain: 0.4, sidechainRelease: 0.16,
       width: 0.78, lowShelf: -1, lowMid: -1.5, presence: 2.5, airShelf: 3.5, glue: 0.4, masterDrive: 0.2,
       bassMono: 150, masterTrim: 0.46, limiterThreshold: -4,
       kickPitch: 130, kickSweep: 0.025, kickHold: 0.022, kickDecay: 0.125, kickClick: 0.4,
