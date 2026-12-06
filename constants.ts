@@ -257,9 +257,9 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       filterAttack: 0.004, filterDecay: 0.3, filterSustain: 0.7, filterRelease: 0.3,
       glide: 0, vibratoRate: 0, vibratoDepth: 0, vibratoDelay: 0, lfoToFilter: 0,
       chorusMix: 0.55, drive: 0.06, pan: 0,
-      reverbSend: 0.3, delaySend: 0.22, phaserSend: 0,
+      reverbSend: 0.38, delaySend: 0.34, phaserSend: 0,
       polyphony: 6,
-      filterDrive: 0.12,
+      filterDrive: 0.12, lowCut: 380,
     },
     // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
     // a chorused string-voice, not a filter sweep, so the filter barely moves
@@ -560,8 +560,8 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       filterAttack: 0.3, filterDecay: 1, filterSustain: 0.85, filterRelease: 0.5,
       vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0.03,
       chorusMix: 0.7, drive: 0.04, pan: 0,
-      reverbSend: 0.4, delaySend: 0.05, phaserSend: 0, flangerSend: 0,
-      polyphony: 8,
+      reverbSend: 0.5, delaySend: 0.05, phaserSend: 0, flangerSend: 0,
+      polyphony: 8, lowCut: 240,
     },
         'Vox Humana Wide': {
       ...DEFAULT_PAD_PARAMS,
@@ -697,8 +697,8 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       filterAttack: 0.004, filterDecay: 0.25, filterSustain: 0.7, filterRelease: 0.2,
       vibratoRate: 0, vibratoDepth: 0,
       chorusMix: 0.1, drive: 0.06, pan: 0,
-      reverbSend: 0.2, delaySend: 0.1,
-      polyphony: 4,
+      reverbSend: 0.22, delaySend: 0.08,
+      polyphony: 4, lowCut: 260,
     },
     // Original, for the piano module. A struck and decaying tone rather than
     // a model of a piano: a triangle for the body and a quiet saw for the
@@ -896,16 +896,20 @@ export const SONG_PRESETS: readonly SongPreset[] = [
     note: 'Built for the transcription of Copperboots\' "Face My Face" from what its recording shows of each sound: a two-layer saw riff, wide above and centred below; a wide saw pad; a dark held bass that is half sub-octave; a kick that falls from 130 Hz in 25 ms and is gone in a tenth of a second; a dry snare tuned to 156 Hz. Not the session\'s own presets.',
     lead: 'Mirror Riff', bass: 'Mirror Bass', pad: 'Mirror Pad', pluck: 'Mirror Riff Low',
     fx: {
-      reverbMix: 0.38, reverbSize: 2.2, reverbDamp: 0.4, reverbPreDelay: 0.025,
-      delayTime: 0.25, delayDivision: 0.5, delayFeedback: 0.3, delayMix: 0.7,
-      delayDamp: 3000, delayPingPong: true,
+      // An experiment in space, by ear rather than by the recording: a
+      // longer plate, a dotted-eighth echo bouncing between the channels so
+      // it falls between the riff's eighths instead of on them, and the mix
+      // ducking harder but more briefly under the kick, which is 60 ms long.
+      reverbMix: 0.5, reverbSize: 2.9, reverbDamp: 0.45, reverbPreDelay: 0.035,
+      delayTime: 0.38, delayDivision: 0.75, delayFeedback: 0.36, delayMix: 0.85,
+      delayDamp: 2400, delayPingPong: true,
       chorusMix: 0.9, phaserMix: 0, flangerMix: 0,
-      sidechain: 0.2, sidechainRelease: 0.12,
+      sidechain: 0.4, sidechainRelease: 0.09,
       width: 0.78, lowShelf: -1, lowMid: -1.5, presence: 2.5, airShelf: 3.5, glue: 0.4, masterDrive: 0.2,
       bassMono: 150, masterTrim: 0.46, limiterThreshold: -4,
       kickPitch: 130, kickSweep: 0.025, kickHold: 0.022, kickDecay: 0.125, kickClick: 0.4,
-      snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25, snareNoise: 0.36, snareBand: 1500, snareRing: 0.1, snareDecay: 0.3, snareWires: 0.05,
-      hatNoise: 0.5, reverbLowCut: 220,
+      snareTone: 0.85, snareVerb: 0.6, snareClap: 0.25, snareNoise: 0.36, snareBand: 1500, snareRing: 0.1, snareDecay: 0.3, snareWires: 0.05,
+      hatNoise: 0.5, reverbLowCut: 280,
       // A bed of hiss under everything, some 45 dB below the mix. The
       // recording has none; its author asked for one to sit between the
       // synths. Turn the Hiss knob to zero to hear it without.

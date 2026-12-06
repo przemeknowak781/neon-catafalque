@@ -92,6 +92,8 @@ export interface InstrumentParams {
    * brighter one; without this, velocity is only a volume control.
    */
   velocityToFilter?: number;
+  /** Highpass on the voice, in Hz, to keep a part out of the band another part owns. Absent means none. */
+  lowCut?: number;
 }
 
 export interface GlobalFXParams {

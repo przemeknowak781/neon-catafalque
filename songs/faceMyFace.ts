@@ -337,9 +337,33 @@ const FACE_LEVELS: Record<TrackType, number> = {
  * attacks above 6 kHz come up far faster than its level does, bar by bar.
  */
 const INTRO_CUTOFF = [0.2, 0.36, 0.58, 0.85];
+/**
+ * Filter moves through the rest of the song, an experiment its author asked
+ * for and not something read off the recording: the riff a little darker
+ * under the verses and fully open when it stands alone, and the pad opening
+ * across each chorus, bar by bar, so the chorus grows instead of arriving
+ * all at once.
+ */
+function mixMoves(): TapeAutomation[] {
+  const moves: TapeAutomation[] = [];
+  let at = 0;
+  for (const section of FACE_FORM) {
+    if (section.type === 'verse' || section.type === 'groove') moves.push({ step: bar(at), cutoff: { lead: 0.8, pluck: 0.85 } });
+    if (section.type === 'riff') moves.push({ step: bar(at), cutoff: { lead: 1.1, pluck: 1 } });
+    if (section.type === 'chorus' || section.type === 'outro') {
+      for (let i = 0; i < section.bars; i++) {
+        const open = section.type === 'outro' ? 1 - i * 0.07 : 0.65 + (0.6 * i) / 7;
+        moves.push({ step: bar(at + i), cutoff: { pad: open, lead: 1.1, pluck: 1 } });
+      }
+    }
+    at += section.bars;
+  }
+  return moves;
+}
+
 export const FACE_TAPE: readonly TapeAutomation[] = [
   ...INTRO_CUTOFF.map((scale, i) => ({ step: bar(i), cutoff: { lead: scale, pluck: scale } })),
-  { step: bar(4), cutoff: { lead: 1, pluck: 1 } },
+  ...mixMoves().filter((m) => m.step >= bar(4)),
 ];
 
 export function buildFaceTracks(): Track[] {

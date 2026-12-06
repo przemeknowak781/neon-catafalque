@@ -379,6 +379,19 @@ and no controlled listening test of it turned up, so this one is taste,
 its author's, and is labelled as that. Because the hiss goes through the
 tape stage, the whole mix is 45 ms later than without it.
 
+**An experiment in space**, by ear and at the author's asking, not read off
+the recording: a longer plate with more of the snare and pad in it, a
+dotted-eighth ping-pong echo on the riff so the repeats fall between its
+eighths, a highpass on each synth under its lowest note, the mix ducking
+harder and more briefly under the kick, the riff a little darker under the
+verses, and the pad's filter opening across each chorus. Against the
+recording it costs little that the comparison can see: side energy goes
+from 5.8% to 7.6% (recording 5.7%), the level curve from 0.95 to 0.94, and
+loudness stays at −14.2 LUFS; the breaks are fuller, the spread of loudness
+over 300 ms frames falling from 7.3 dB to 5.5 against the recording's 4.5.
+Whether it sounds better is for ears. The commit before it has the plain
+version.
+
 What is still missing: **the voice.** There is a low sung vocal in the middle
 of the mix whose fundamentals sit on the bass's harmonics, and without
 separating the stems no pitch track of it could be trusted. The fills in the

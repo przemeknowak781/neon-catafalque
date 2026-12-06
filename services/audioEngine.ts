@@ -1407,6 +1407,15 @@ export class AudioEngine {
       shaper.connect(compensate);
       voiceTail = compensate;
     }
+    const lowCut = params.lowCut ?? 0;
+    if (lowCut > 10) {
+      const cut = this.ctx.createBiquadFilter();
+      cut.type = 'highpass';
+      cut.frequency.value = lowCut;
+      cut.Q.value = 0.707;
+      voiceTail.connect(cut);
+      voiceTail = cut;
+    }
     voiceTail.connect(vca);
 
     const panner = this.ctx.createStereoPanner();
