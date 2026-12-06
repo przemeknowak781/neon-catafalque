@@ -91,8 +91,16 @@ permission for that; say why it is needed. Then, per stem:
   line once and list its blocks. The voice goes on a synth track and the
   report says a synth stands where a person sings.
 - **Other**: chart its CQT per block type (median over the blocks of one
-  type), several pitches at once. Parallel intervals on every note (a fifth,
-  an octave) are one line on a patch with a second oscillator, not chords.
+  type), several pitches at once. **Parallel intervals on every note are
+  harmonics until shown otherwise.** Print the exact frequencies of the
+  partials over a held note (a long FFT, peaks in cents): octave, fifth,
+  octave, a third 14 cents flat, fifth is the series 2 to 6 of a note an
+  octave under the lowest one charted, whose fundamental the separation
+  gave to the bass stem. Write that one note. In the worked example the
+  harmonics were written as fifths, with a note outside the key, and the
+  author heard a wrong key. Then print the stem's level every half
+  sixteenth through the passage: regular dips mean the part is struck on
+  that grid (eighths, there), not held.
   A lead that plays alone somewhere gives its timbre there: band balance of
   that passage sets the waveform and the filter.
 - **Drums and bass**: the kick's envelope and pitch, the snare's bands and

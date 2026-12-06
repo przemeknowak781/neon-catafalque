@@ -593,20 +593,20 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   pad: {
     // The same Polymoog voice with the envelope opened out — the sound Numan
     // described as the reason he bought the instrument.
-// The Quiet Queen's synth line in fifths and its drone: darker than
-    // the other song's pad (the stem is 16 dB down above 2 kHz) and quick
-    // enough to move in eighths.
+// The Quiet Queen's low line in eighths and the chords of its full
+    // section: a saw struck and falling by about 5 dB within an eighth, as
+    // the stem's level does, with partials up to the sixth clearly present.
     'Queen Pad': {
       ...DEFAULT_PAD_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 10,
-      unison: 2, unisonDetune: 18, subLevel: 0, noiseLevel: 0.003,
-      cutoff: 1100, resonance: 0.8, filterEnvAmount: 0.05,
-      attack: 0.03, decay: 0.8, sustain: 0.9, release: 0.3,
-      filterAttack: 0.05, filterDecay: 1, filterSustain: 0.85, filterRelease: 0.3,
-      vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0.03,
-      chorusMix: 1, drive: 0.04, pan: 0,
-      reverbSend: 0.5, delaySend: 0.05, phaserSend: 0, flangerSend: 0,
-      polyphony: 8, lowCut: 300,
+      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 8,
+      unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0.003,
+      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.15,
+      attack: 0.005, decay: 0.3, sustain: 0.5, release: 0.12,
+      filterAttack: 0.005, filterDecay: 0.25, filterSustain: 0.6, filterRelease: 0.12,
+      vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0,
+      chorusMix: 0.8, drive: 0.04, pan: 0,
+      reverbSend: 0.4, delaySend: 0.05, phaserSend: 0, flangerSend: 0,
+      polyphony: 8, lowCut: 220,
     },
     // Face My Face. The chorus chords: a wide, bright, sustained pad, read
     // from the side channel, where its chord tones stand clear of the bass.

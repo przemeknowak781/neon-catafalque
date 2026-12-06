@@ -70,32 +70,40 @@ function bassOf(b: number): readonly (readonly [number, number, Root])[] {
 
 /**
  * The synth under the intro and the bars without a voice, from the 'other'
- * stem (everything that is not voice, bass or drums). One line with a fifth
- * over every note and an octave over the first: G#3 for a bar, D#4 with a
- * turn through E4 down to C#4, C#4 for a bar, then A#3 G#3 F#3 A#3. The
- * fifths are parallel, so the last bar has an F natural over the bass's E
- * and D#: that is in the recording, not a slip. Six blocks agree with their
- * median at 0.83 to 0.89. [step within the four bars, length, pitches].
+ * stem: one low line struck in eighths, G#2 for a bar, D#3 with a turn
+ * through E3 down to C#3, C#3 for a bar, then A#2 G#2 F#3 A#2.
+ *
+ * The third version wrote it an octave up, held, with a fifth over every
+ * note and an F natural over A#. Those were its harmonics: over G#2 the stem
+ * has G#3, D#4, G#4, C5 (14 cents flat, a fifth harmonic), D#5; over A#2 it
+ * has F4, A#4, D5, F5. And the stem's level dips before every eighth: it is
+ * struck, not held. The author heard both: a wrong key and wrong plucks.
+ * [step within the four bars, length, pitches].
  */
+const eighths = (from: number, to: number, pitch: string) =>
+  Array.from({ length: (to - from) / 2 }, (_, i) => [from + 2 * i, 2, [pitch]] as const);
 const COUNTER: readonly (readonly [number, number, readonly string[]])[] = [
-  [0, 16, ['G#3', 'D#4', 'G#4']],
-  [16, 9, ['D#4', 'A#4']], [25, 3, ['E4', 'B4']], [28, 2, ['D#4']], [30, 12, ['C#4', 'G#4']],
-  [42, 2, ['D#4']], [44, 4, ['C#4', 'G#4']],
-  [48, 4, ['A#3', 'F4']], [52, 4, ['G#3']], [56, 4, ['F#3', 'F#4']], [60, 4, ['A#3', 'F4']],
+  ...eighths(0, 16, 'G#2'),
+  ...eighths(16, 26, 'D#3'), ...eighths(26, 28, 'E3'), ...eighths(28, 30, 'D#3'), ...eighths(30, 42, 'C#3'),
+  ...eighths(42, 44, 'D#3'), ...eighths(44, 48, 'C#3'),
+  ...eighths(48, 52, 'A#2'), ...eighths(52, 56, 'G#2'), ...eighths(56, 60, 'F#3'), ...eighths(60, 64, 'A#2'),
 ];
 /** First bars (1-based) of the blocks that play it, and how loud: quieter under the first verse. */
 export const COUNTER_BLOCKS: readonly (readonly [number, number])[] = [
   [1, 1], [5, 1], [9, 0.6], [13, 0.6], [17, 0.8], [37, 0.8], [49, 1], [53, 1], [57, 0.8], [77, 0.8], [89, 0.8], [109, 0.8], [113, 1], [117, 1],
 ];
 /**
- * The pad of the full section and the ending, from the same stem: not the
- * chords but a drone, G#3 for a bar, F# for two, and a short E.
+ * The chords of the full section and the ending, from the same stem's
+ * partials: G#m, B with its fifth on top, F#, E, and then B over the bass's
+ * D# (so the chord on D# is B major in first inversion, which the mix alone
+ * never showed). The loudest tone of each is listed first.
  */
 const DRONE: readonly (readonly [number, number, readonly string[]])[] = [
-  [0, 16, ['G#3', 'G#4']], [16, 16, ['F#3', 'F#4']], [32, 16, ['F#3', 'F#4', 'C#4']], [48, 6, ['E3', 'E4']],
+  [0, 16, ['G#3', 'G#4', 'B4']], [16, 16, ['F#4', 'B3', 'D#4']], [32, 16, ['F#3', 'F#4', 'C#4']],
+  [48, 6, ['E4', 'E3', 'B3', 'G#4']], [54, 10, ['F#4', 'B3', 'D#4']],
 ];
 export const DRONE_BLOCKS: readonly (readonly [number, number])[] = [
-  [141, 0.72], [145, 0.72], [149, 0.72], [153, 0.72], [179, 1], [183, 0.72], [187, 0.72], [191, 0.72],
+  [141, 0.95], [145, 0.95], [149, 0.95], [153, 0.95], [179, 1], [183, 0.95], [187, 0.95], [191, 0.95],
 ];
 /** The chord the return lands on in bar 179, over the drone. */
 const RETURN_CHORD = ['D#4', 'B4', 'D#5'] as const;
@@ -169,11 +177,9 @@ function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
     for (const [step, length, root] of line) bass.add(at + step, BASS_PITCH[root], length, (step === 0 ? 0.95 : 0.86) * grow);
   }
   for (const [blocks, line] of [[COUNTER_BLOCKS, COUNTER], [DRONE_BLOCKS, DRONE]] as const) {
-    // The line's own note is the loudest in the fifths; in the drone the upper octave is.
-    const top = line === DRONE ? 1 : 0;
     for (const [first, level] of blocks) {
       for (const [step, length, pitches] of line) {
-        pitches.forEach((pitch, i) => pad.add(bar(first - 1) + step, pitch, length, (i === top ? 0.85 : 0.7) * level));
+        pitches.forEach((pitch, i) => pad.add(bar(first - 1) + step, pitch, length, (i === 0 ? 0.85 : 0.6) * level));
       }
     }
   }
@@ -225,7 +231,7 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
 
 /** Track levels, set against the recording: see the README for both sides. */
 const QUEEN_LEVELS: Record<TrackType, number> = {
-  lead: 0.17, pluck: 0.4, pad: 0.115, bass: 0.58,
+  lead: 0.17, pluck: 0.4, pad: 0.125, bass: 0.58,
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.33, kick: 0.095,
 };
 

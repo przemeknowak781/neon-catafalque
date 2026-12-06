@@ -405,8 +405,9 @@ it was not composed to them.
 
 **The Quiet Queen** is the second transcription, also Copperboots', and the
 first made by following `.claude/skills/song-reverse-engineering` from its
-first step. It took four versions; the third was the first written from
-separated stems, and the fourth put the rhythm right.
+first step. It took five versions; the third was the first written from
+separated stems, the fourth put the rhythm right, and the fifth the low
+synth line, which had been written as its own harmonics.
 
 It is 196 bars at 136.00 BPM on a single four-bar loop in G-sharp minor (G♯m,
 B, F♯, then E for six sixteenths and D♯ for ten; thirteen times the fourth
@@ -435,13 +436,17 @@ and each stem read on its own. What that showed:
   the earlier versions had been heard into the level of the mid band, which
   the voice was filling. They are gone.
 - **A synth line nobody had written**: in the intro and wherever the voice
-  rests, one line in parallel fifths, G♯3 for a bar, D♯4 turning through E4
-  down to C♯4, then A♯3 G♯3 F♯3 A♯3. The fifth over A♯ is an F natural, the
-  one note outside the key.
+  rests, one low line struck in eighths, G♯2 for a bar, D♯3 turning through
+  E3 down to C♯3, then A♯2 G♯2 F♯3 A♯2. The third version had it an octave
+  up, held, in parallel fifths with an F natural: it had written the line's
+  harmonics as notes (over A♯2 the stem has F4, A♯4, D5, F5; the "third"
+  sits 14 cents flat, as a fifth harmonic does). The author heard a wrong
+  key and wrong plucks; both were this.
 - **The lead**, D♯5 C♯5 B4 falling to A♯4 and F♯4 in octaves, is in six
   blocks, and alone an octave higher in bars 137–140; it is near a triangle
   (20 dB less above 2 kHz than below), not the bright saw it was given.
-- **The full section has a drone, not chords**: G♯ for a bar, F♯ for two.
+- **The full section has chords after all, but not the ones first written**:
+  G♯m, B with its fifth on top, F♯, E, and B over the bass's D♯.
 - **The rhythm was wrong in two ways**, and the author heard both at once
   ("the whole rhythm falls apart"). The bass had been struck on sixteenths
   0, 6 and 12, from onsets of its 104 Hz partial in the mix: those were the
@@ -460,7 +465,7 @@ Each stem against the tracks that stand for it, rendered alone
 | stem | level, recording / render | energy in the side channel |
 |---|---|---|
 | voice | −24.4 / about −24.4 dB | 27% / about 20% |
-| everything else (lead, line of fifths, drone) | −27.3 / about −26.5 dB | 50% / 39% |
+| everything else (lead, low line, chords) | −27.3 / about −26.5 dB | 50% / 39% |
 | bass | −20.0 / −19.2 dB | 0.1% / 0% |
 | drums | −24.7 / −24.5 dB | 1.0% / 0.1% |
 
@@ -468,13 +473,13 @@ And the whole mix:
 
 | | recording | render |
 |---|---|---|
-| bass pitch class per bar | | the same in 93.7% of bars that are not silent |
+| bass pitch class per bar | | the same in 93.2% of bars that are not silent |
 | low-band onset pattern per bar, cosine | | median 0.97 |
-| chroma per bar, cosine | | median 0.97, three bars under 0.8 |
-| level per bar, over the 190 bars that are not silent | | correlation 0.91, mean offset +0.4 dB |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 41 / 30 / 18 / 7 / 5% |
-| side energy | 12.6% | 10.6% |
-| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −14.7 LUFS, −2.0 dBTP |
+| chroma per bar, cosine | | median 0.97, four bars under 0.8 |
+| level per bar, over the 190 bars that are not silent | | correlation 0.90, mean offset +0.3 dB |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 42 / 30 / 17 / 6 / 5% |
+| side energy | 12.6% | 9.4% |
+| integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −15.0 LUFS, −2.0 dBTP |
 
 What is still not the song, and no figure above says otherwise:
 

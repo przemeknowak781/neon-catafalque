@@ -1202,17 +1202,14 @@ for (const song of BUILT_IN_SONGS) {
     tracks.every((t) => !t.steps || t.steps.length === QUEEN_STEPS));
   // G-sharp minor: G# A# B C# D# E F#.
   const KEY = new Set([8, 10, 11, 1, 3, 4, 6]);
-  // One exception, measured: the synth line's parallel fifth over A#3 is an F natural.
-  const padIds = new Set(notesOn('pad'));
-  const outside = all.filter((n) => !KEY.has(mod(noteToMidi(n.note), 12)));
-  record('second transcription: every note is in G-sharp minor but the F over A-sharp in the line of fifths', 'measured', 1.0,
-    outside.length > 0 && outside.every((n) => n.note === 'F4' && padIds.has(n)), outside.length);
+  const outside = all.filter((n) => !KEY.has(mod(noteToMidi(n.note), 12))).length;
+  record('second transcription: every note is in G-sharp minor', 'measured', 1.0, outside === 0, outside);
   // The 'other' stem is silent under every sung verse block after the first.
   const padNotes = notesOn('pad');
   const synthUnder = [...VOICE_BLOCKS.A, ...VOICE_BLOCKS.B].filter((b) => b > 16 && b < 141)
     .filter((b) => padNotes.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)).length;
-  record('second transcription: no synth under the sung verses, the line of fifths in the intro, a drone from bar 141', 'measured', 1.0,
-    synthUnder === 0 && COUNTER_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#3')) &&
+  record('second transcription: no synth under the sung verses, the low line in eighths in the intro, chords from bar 141', 'measured', 1.0,
+    synthUnder === 0 && COUNTER_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#2' && n.duration === 2)) &&
     DRONE_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 + 16 && n.note === 'F#4' && n.duration === 16)));
   const rootsOf = (b: number) => [...new Set(queenBass(b).map((x) => x[2]))].join(' ');
   const loop = (b: number) => [0, 1, 2, 3].map((k) => rootsOf(b + k)).join(' | ');
