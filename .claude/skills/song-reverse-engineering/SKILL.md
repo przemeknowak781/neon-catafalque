@@ -125,6 +125,18 @@ permission for that; say why it is needed. Then, per stem:
   block, band balance and side share for each pair and stars every block
   3 dB or more apart. Work the stars down before listening to the mix.
 
+- **Compare pitches per stem, not only levels.** `pitch.py STEM SOLO BPM
+  PHASE PHASE_RENDER [-v BAR,BAR...]` prints, per bar, the cosine between
+  the stem's and the rendered part's pitch content per sixteenth, and with
+  `-v` the strongest pitches per beat on both sides. In the worked example
+  three versions were reported with matching levels while this figure,
+  never computed, stood at 0.86 for the bass and about 0.5 for the voice
+  and the synths. It depends on timbre as well as notes, so read the `-v`
+  listing of the worst bars instead of chasing the number. Harmonics of a
+  sung note leak into the other stem (a held F#3 shows there as F#5 and
+  C#6): check a quiet high part against the voice's harmonic series before
+  writing it.
+
 Limits to state in the report: a stem is an estimate; parts leak (a lead in
 octaves landed partly in the vocal stem); a bass stem is cut off above about
 500 Hz by the separation itself as much as by the instrument.
