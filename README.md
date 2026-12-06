@@ -5,8 +5,8 @@
 **A darkwave sequencer that generates hooks against a written specification — and proves it did.**
 
 <sub>
-Twelve scales · twelve keys · seven song forms · eight progressions · thirty-nine synth patches · two written songs and two transcriptions · a piano that harmonises what you play<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 115 conformance checks · runs entirely in the browser, no server and no account
+Twelve scales · twelve keys · seven song forms · eight progressions · forty synth patches · two written songs and two transcriptions · a piano that harmonises what you play<br>
+Web Audio synthesis · a tape stage · MIDI and WAV export · 116 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   115 checks, 1944 generated songs
+...                                   116 checks, 1944 generated songs
 ```
 
 ---
@@ -70,7 +70,7 @@ something. The generator's own median is 3.31 bits.
 
 ## Sound
 
-Thirty-nine synth patches. Three reconstruct documented instruments and say so:
+Forty synth patches. Three reconstruct documented instruments and say so:
 
 - **Vox Humana** — the Polymoog 280A factory preset Gary Numan bought the
   instrument for, and the string part on *Cars* (1979). Chorused, near-still
@@ -162,7 +162,7 @@ octaves.
 
 | bank | count | examples |
 |---|---|---|
-| Instrument patches | 39 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
+| Instrument patches | 40 | Vox Humana, Source Sequence, Ice Pick, Cathedral, Glass Rosary, Afterimage, Long Exposure, Neon Keys |
 | Song presets | 10 | Machine 1979, Juno Winter, Cold Cathedral, Acid Procession, Anemoia, The Summer We Never Had, Face My Face, The Quiet Queen |
 | Song forms | 9 | Full Song (26 bars), Mini-Song (16), Hook Phrase (8), Long Form (52), Club Edit (40), Anemoia (72), The Summer We Never Had (57), Face My Face (90), The Quiet Queen (196) |
 | Progressions | 8 | Descent, Lift, Plagal Fall, Rocking, Relative, Turnaround, Royal Road, Auto |
@@ -430,6 +430,18 @@ voice is not transcribed.
 | side energy | 12.6% | 11.5% |
 | integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −14.9 LUFS, −2.2 dBTP |
 
+**It does not yet sound like the song**, and its author said so. Every figure
+in the table is about the bass, the kit and the balance, and a song is not
+recognised by those. The first version had no lead synth at all: the line
+that carries the tune, D♯5 C♯5 B4 falling to A♯4 and F♯4, doubled in
+octaves and wide, had been taken for a louder pad. Read from the side
+channel as the difference between the blocks that have it and those that
+do not, it is now written in the six four-bar blocks where it stands 4.2 to
+4.8 times over what is around it, at the level those blocks measure (side
+channel −23.2 dB against the recording's −22.7). From bar 137 on something
+of it shows, too faintly to write. The voice, which carries the rest of the
+tune, is still missing everywhere but where it sings alone.
+
 What the skill did not foresee, and now says: the grid fit can land on an
 off-beat when most of a kick pattern is off the beat (here the whole chart
 was an eighth late until the snare and the chord changes showed it); a loop
@@ -559,7 +571,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 115 conformance checks
+npm run verify:earworm   # the 116 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```

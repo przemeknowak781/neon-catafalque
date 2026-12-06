@@ -24,7 +24,7 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
-import { QUEEN_BPM, QUEEN_STEPS, QUEEN_VOICE, buildQueenTracks, queenBass } from '../songs/quietQueen';
+import { LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, QUEEN_VOICE, buildQueenTracks, queenBass } from '../songs/quietQueen';
 import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
@@ -1216,9 +1216,15 @@ for (const song of BUILT_IN_SONGS) {
   record('second transcription: kick on sixteenths 0, 2, 6, 8, 10, none in bars 121-140, and no hat anywhere', 'measured', 1.0,
     [0, 50, 119, 140, 159, 178, 193].every((b) => kicksIn(b) === '0,2,6,8,10') &&
     Array.from({ length: 20 }, (_, i) => kicksIn(120 + i)).every((x) => x === '') && hat.every((x) => !x.active));
-  const lead = notesOn('lead').filter((n) => n.startStep >= 164 * 16 && n.startStep < 172 * 16);
-  record('second transcription: the lead plays the voice\'s line only where the voice is alone', 'measured', 1.0,
-    lead.length === QUEEN_VOICE.flat().length && notesOn('lead').every((n) => n.startStep >= 164 * 16 && n.startStep < 178 * 16));
+  const voice = notesOn('pluck');
+  record('second transcription: the voice\'s line plays only where the voice is alone', 'measured', 1.0,
+    voice.length === QUEEN_VOICE.flat().length && voice.every((n) => n.startStep >= 164 * 16 && n.startStep < 173 * 16));
+  // The lead: D#5 C#5 B4 falling to A#4 and F#4, in the six blocks that carry it.
+  const leadNotes = notesOn('lead');
+  const falls = LEAD_BLOCKS.every((first) => ['D#5', 'C#5', 'B4', 'A#4', 'F#4'].join() ===
+    leadNotes.filter((n) => n.startStep >= (first - 1) * 16 && n.startStep < (first + 1) * 16 && noteToMidi(n.note) < 76)
+      .sort((x, y) => x.startStep - y.startStep).map((n) => n.note).join());
+  record('second transcription: the lead falls D# C# B A# F# in its six blocks', 'measured', 1.0, falls);
 }
 
 // --- live harmony ------------------------------------------------------------

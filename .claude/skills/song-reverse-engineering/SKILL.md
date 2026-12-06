@@ -85,6 +85,22 @@ curved, wavering lines are a voice; straight ones are synths. Octave
 doublings and harmonics of a lower part look alike: check levels in mid and
 side before deciding which octave is the part.
 
+**Find the tune before anything else is called done.** A song is recognised by
+its lead line and its voice, not by its bass and kit, and every comparison
+figure in section 7 can agree while the render sounds like a different song
+(it happened: the second worked example was reported with a matching
+balance and no lead synth at all). So:
+
+- If four-bar blocks differ in side-channel level by a few dB, the louder
+  ones have a wide part the others lack. Subtract: median of the blocks
+  with it minus 1.3 times the median of the blocks without, per pitch and
+  sixteenth. What is left is that part's line. Do not assume it is a pad.
+- Score every block for the line found (energy on its notes against energy
+  off them) and write it only where it stands clear.
+- Before reporting, list what carries the tune in each section and say which
+  of those the render has. If the answer is none, say the render does not
+  sound like the song, in the first sentence.
+
 ## 4. What is a drum and what is not
 
 - A hat exists only if the off-beat (or sixteenth) peaks above 13 kHz stand

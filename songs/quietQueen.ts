@@ -1,6 +1,6 @@
 import type { NoteEvent, SequencerStep, TapeAutomation, Track, TrackType } from "../types";
 import { MIX_LEVELS } from "../constants";
-import { STEPS_PER_BAR, bar, builder } from "./score";
+import { STEPS_PER_BAR, bar, builder, midiOf } from "./score";
 
 /**
  * THE QUIET QUEEN — Copperboots' song, transcribed from its recording.
@@ -31,8 +31,8 @@ import { STEPS_PER_BAR, bar, builder } from "./score";
  * - The voice sings alone in bars 165-172, and there a pitch tracker can
  *   follow it: two four-bar phrases, G#3 A#3 B3 up to D#4, down through B3
  *   and A#3, round G#3, and up to E4 falling to D#4. That line is on the
- *   lead for those eight bars, a synth standing where the voice is, without
- *   its slides. Everywhere else the voice shares the mix and is not
+ *   pluck track for those eight bars, a synth standing where the voice is,
+ *   without its slides. Everywhere else the voice shares the mix and is not
  *   transcribed.
  * - The pad: straight lines in the spectrogram at the chord's tones (G#4 and
  *   D#4 over G#m, F#4 D#4 B3 over B, and so on), wide in the side channel
@@ -78,7 +78,7 @@ function padOf(b: number): number {
   const block = n >= 179 ? 0 : Math.floor(b / 4) * 4 + 1;
   if (n <= 8 || (n >= 49 && n <= 56) || (n >= 129 && n <= 136) || (n >= 165 && n <= 178) || n >= 195) return 0;
   if ((n >= 141 && n <= 156) || (n >= 179 && n <= 194)) return 1;
-  if ([17, 37, 57, 77, 89, 109, 137, 157, 177].includes(block)) return 0.85;
+  if ([137, 157].includes(block)) return 0.85;
   if (n >= 113 && n <= 120) return 0.4;
   return 0.55;
 }
@@ -98,8 +98,34 @@ const VOICE: readonly (readonly (readonly [number, string, number])[])[] = [
 ];
 export const QUEEN_VOICE = VOICE;
 
+/**
+ * The lead synth: a falling line, D#5 C#5 B4 down to A#4 and F#4, two bars
+ * and then the same two with a G# passed through, doubled an octave up.
+ * It is wide, so it was read from the side channel, as the difference
+ * between the four-bar blocks that have it and the blocks that do not.
+ * The first transcription missed it altogether and took its width for a
+ * louder pad; the song's author said the lead was wrong, and it was absent.
+ * [step within the four bars, pitch, length].
+ */
+const LEAD_LINE: readonly (readonly [number, string, number])[] = [
+  [4, 'D#5', 4], [8, 'C#5', 6], [14, 'B4', 2], [16, 'A#4', 6], [22, 'F#4', 10],
+  [37, 'D#5', 3], [40, 'C#5', 6], [46, 'B4', 2], [48, 'A#4', 4], [52, 'G#4', 3], [55, 'F#4', 9],
+];
+/**
+ * First bars (1-based) of the blocks that carry it. In these six the line
+ * stands 4.2 to 4.8 times over what is around it. From bar 137 on something
+ * of it shows (1.5 to 2.9) but not clearly enough to write.
+ */
+export const LEAD_BLOCKS = [17, 37, 57, 77, 89, 109];
+
 function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
-  const lead = builder('lead'), pad = builder('pad'), bass = builder('bass');
+  const lead = builder('lead'), voice = builder('pluck'), pad = builder('pad'), bass = builder('bass');
+  for (const first of LEAD_BLOCKS) {
+    for (const [step, pitch, length] of LEAD_LINE) {
+      lead.add(bar(first - 1) + step, pitch, length, 0.85);
+      lead.add(bar(first - 1) + step, midiOf(pitch) + 12, length, 0.6);
+    }
+  }
   for (let b = 0; b < BARS; b++) {
     const at = bar(b);
     const line = bassOf(b);
@@ -120,11 +146,11 @@ function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
   // Bar 178, the way back in: three falling notes on the last two beats,
   // read off the spectrogram. Whether a voice or a synth plays them there
   // did not show; they are on the lead.
-  for (const [step, pitch, length] of [[8, 'A#4', 4], [12, 'G#4', 2], [14, 'F#4', 2]] as const) lead.add(bar(177) + step, pitch, length, 0.7);
+  for (const [step, pitch, length] of [[8, 'A#4', 4], [12, 'G#4', 2], [14, 'F#4', 2]] as const) lead.add(bar(177) + step, pitch, length, 0.85);
   VOICE.forEach((cells, i) => {
-    for (const [step, pitch, length] of cells) lead.add(bar(164 + i) + step, pitch, length, 0.85);
+    for (const [step, pitch, length] of cells) voice.add(bar(164 + i) + step, pitch, length, 0.85);
   });
-  return { lead: lead.notes, pluck: [], pad: pad.notes, bass: bass.notes };
+  return { lead: lead.notes, pluck: voice.notes, pad: pad.notes, bass: bass.notes };
 }
 
 function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]> {
@@ -144,8 +170,8 @@ function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]
 }
 
 const TRACK_META: Record<TrackType, { name: string; color: string }> = {
-  lead: { name: 'QUEEN VOICE', color: 'bg-neon-purple' },
-  pluck: { name: 'PLUCK', color: 'bg-teal-500' },
+  lead: { name: 'QUEEN LEAD', color: 'bg-neon-purple' },
+  pluck: { name: 'VOICE LINE', color: 'bg-teal-500' },
   pad: { name: 'QUEEN PAD', color: 'bg-blue-800' },
   bass: { name: 'QUEEN BASS', color: 'bg-indigo-600' },
   fx: { name: 'FX', color: 'bg-neon-pink' },
@@ -156,7 +182,7 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
 
 /** Track levels, set against the recording: see the README for both sides. */
 const QUEEN_LEVELS: Record<TrackType, number> = {
-  lead: 0.3, pluck: 0.1, pad: 0.19, bass: 0.46,
+  lead: 0.25, pluck: 0.3, pad: 0.19, bass: 0.46,
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.5, kick: 0.28,
 };
 

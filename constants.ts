@@ -728,6 +728,17 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       reverbSend: 0.22, delaySend: 0.08,
       polyphony: 4, lowCut: 260,
     },
+// The Quiet Queen: the voice's line, on the pluck track.
+    'Queen Voice': {
+      ...DEFAULT_PLUCK_PARAMS,
+      osc1Wave: 'triangle', osc2Wave: 'sine', detune: 4, drift: 3,
+      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.01,
+      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.1,
+      attack: 0.05, decay: 0.4, sustain: 0.85, release: 0.25,
+      filterAttack: 0.05, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
+      glide: 60, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      chorusMix: 0.2, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
+    },
     // Original, for the piano module. A struck and decaying tone rather than
     // a model of a piano: a triangle for the body and a quiet saw for the
     // hammer's brightness, with the filter closing faster than the level
@@ -947,7 +958,7 @@ export const SONG_PRESETS: readonly SongPreset[] = [
   {
     name: 'The Quiet Queen',
     note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a wide pad, a dark kit without a hat, a soft lead standing where the voice sings alone. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
-    lead: 'Queen Voice', bass: 'Queen Bass', pad: 'Mirror Pad', pluck: 'Mirror Riff Low',
+    lead: 'Mirror Riff', bass: 'Queen Bass', pad: 'Mirror Pad', pluck: 'Queen Voice',
     fx: {
       reverbMix: 0.45, reverbSize: 2.6, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 250,
       delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.3, delayMix: 0.6, delayDamp: 2400, delayPingPong: true,
