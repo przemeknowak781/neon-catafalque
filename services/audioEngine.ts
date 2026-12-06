@@ -134,7 +134,7 @@ export class AudioEngine {
   private gatedVerb: ConvolverNode | null = null;
   private gatedVerbHold = 0;
   /** Per-song drum voicing, from GlobalFXParams; absent fields keep the stock kit. */
-  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'kickHold' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'snareNoise' | 'snareBand' | 'snareRing' | 'hatDecay'> = {};
+  private kit: Pick<GlobalFXParams, 'kickPitch' | 'kickDecay' | 'kickClick' | 'kickSweep' | 'kickHold' | 'snareGate' | 'snareVerb' | 'snareClap' | 'snareTone' | 'snareNoise' | 'snareBand' | 'snareRing' | 'snareDecay' | 'snareWires' | 'hatDecay' | 'hatNoise' | 'hatTone'> = {};
   /**
    * Tape stage, between the master saturation and the width stage. The mix
    * either bypasses it entirely (dry at unity, wet at zero, which is exact)
@@ -615,6 +615,71 @@ export class AudioEngine {
       this.tapeTone.frequency.setTargetAtTime(this.tapeToneFor(event.tone), at, glide);
     }
     if (event.hiss !== undefined) this.tapeHiss = Math.max(0, Math.min(1, event.hiss));
+    if (event.cutoff) {
+      for (const [part, scale] of Object.entries(event.cutoff)) {
+        if (scale !== undefined) this.cutoffScale[part] = Math.max(0.05, Math.min(8, scale));
+      }
+    }
+  }
+
+  /**
+   * A song's filter moves: each part's cutoff as a multiple of its patch's
+   * own. Read when a note starts, so a move is heard from the next note on.
+   */
+  private cutoffScale: Record<string, number> = {};
+
+  /** Free-running oscillator phases have their own stream, so setting freePhase on one patch moves no other voice. */
+  private phaseSeed = 0x3c6ef372;
+  private phaseWaves = new Map<string, PeriodicWave>();
+  private static readonly PHASES = 16;
+
+  /**
+   * One of the standard waveforms starting at a phase other than zero: the
+   * same Fourier series Web Audio uses for its own (sawtooth 2/(n pi)
+   * alternating in sign, square 4/(n pi) on odd n, triangle 8/(n pi)^2 on
+   * odd n alternating), each harmonic turned by n times the phase.
+   */
+  private phasedWave(wave: OscillatorType): PeriodicWave | null {
+    if (wave !== 'sawtooth' && wave !== 'square' && wave !== 'triangle') return null;
+    this.phaseSeed = (this.phaseSeed + 0x6d2b79f5) | 0;
+    let r = Math.imul(this.phaseSeed ^ (this.phaseSeed >>> 15), 1 | this.phaseSeed);
+    r = (r + Math.imul(r ^ (r >>> 7), 61 | r)) ^ r;
+    const k = (((r ^ (r >>> 14)) >>> 0) % AudioEngine.PHASES);
+    const key = `${wave}:${k}`;
+    const cached = this.phaseWaves.get(key);
+    if (cached) return cached;
+    const N = 1024;
+    const real = new Float32Array(N), imag = new Float32Array(N);
+    const phi = (2 * Math.PI * k) / AudioEngine.PHASES;
+    for (let n = 1; n < N; n++) {
+      let b = 0;
+      if (wave === 'sawtooth') b = (n % 2 ? 1 : -1) * 2 / (n * Math.PI);
+      else if (wave === 'square') b = n % 2 ? 4 / (n * Math.PI) : 0;
+      else b = n % 2 ? (8 / (n * n * Math.PI * Math.PI)) * (n % 4 === 1 ? 1 : -1) : 0;
+      real[n] = b * Math.sin(n * phi);
+      imag[n] = b * Math.cos(n * phi);
+    }
+    const made = this.ctx.createPeriodicWave(real, imag);
+    this.phaseWaves.set(key, made);
+    return made;
+  }
+
+  private reverbLowCut: BiquadFilterNode | null = null;
+  /** Put a highpass in front of the reverb the first time a song asks for one; without one the path is untouched. */
+  private setReverbLowCut(frequency: number | undefined) {
+    if (!frequency || frequency <= 10) {
+      if (this.reverbLowCut) this.reverbLowCut.frequency.value = 10;
+      return;
+    }
+    if (!this.reverbLowCut) {
+      this.reverbLowCut = this.ctx.createBiquadFilter();
+      this.reverbLowCut.type = 'highpass';
+      this.reverbLowCut.Q.value = 0.707;
+      this.reverbBus.disconnect(this.reverbPreDelay);
+      this.reverbBus.connect(this.reverbLowCut);
+      this.reverbLowCut.connect(this.reverbPreDelay);
+    }
+    this.reverbLowCut.frequency.value = frequency;
   }
 
   /**
@@ -631,6 +696,7 @@ export class AudioEngine {
     };
     [this.wowDepth.gain, this.driftDepth.gain, this.flutterDepth.gain, this.tapeTone.frequency]
       .forEach(hold);
+    this.cutoffScale = {};
     if (this.lastFX) this.updateGlobalFX(this.lastFX);
   }
 
@@ -923,8 +989,10 @@ export class AudioEngine {
       kickSweep: params.kickSweep, kickHold: params.kickHold,
       snareGate: params.snareGate, snareVerb: params.snareVerb, snareClap: params.snareClap,
       snareTone: params.snareTone, snareNoise: params.snareNoise, snareBand: params.snareBand, snareRing: params.snareRing,
-      hatDecay: params.hatDecay,
+      hatDecay: params.hatDecay, hatNoise: params.hatNoise, hatTone: params.hatTone,
+      snareDecay: params.snareDecay, snareWires: params.snareWires,
     };
+    this.setReverbLowCut(params.reverbLowCut);
 
     // Tape. Off unless something asks for it, and off means bypassed.
     const nyquist = this.ctx.sampleRate / 2;
@@ -1092,8 +1160,9 @@ export class AudioEngine {
     duration: number,
     params: InstrumentParams,
     volume: number = 0.8,
+    velocity?: number,
   ) {
-    this.buildVoice(type, type, note, time, duration, params, volume);
+    this.buildVoice(type, type, note, time, duration, params, volume, undefined, velocity);
   }
 
   /**
@@ -1150,10 +1219,16 @@ export class AudioEngine {
     note: string,
     time: number,
     duration: number | null,
-    params: InstrumentParams,
+    patch: InstrumentParams,
     volume: number = 0.8,
     voices?: number,
+    velocity?: number,
   ): HeldNote {
+    // A song's filter move and the note's velocity both act on the cutoff;
+    // with neither, the patch is used as it is.
+    const tone = (this.cutoffScale[type] ?? 1) *
+      (patch.velocityToFilter && velocity !== undefined ? Math.pow(2, patch.velocityToFilter * (velocity - 0.8)) : 1);
+    const params = tone === 1 ? patch : { ...patch, cutoff: patch.cutoff * tone };
     const held = duration === null;
     const t = time || this.ctx.currentTime;
     const freq = this.noteToFreq(note);
@@ -1221,7 +1296,9 @@ export class AudioEngine {
       detuneCents: number, pan: number,
     ) => {
       const osc = this.ctx.createOscillator();
-      osc.type = wave;
+      const phased = params.freePhase ? this.phasedWave(wave) : null;
+      if (phased) osc.setPeriodicWave(phased);
+      else osc.type = wave;
 
       if (glideFrom !== null) {
         osc.frequency.setValueAtTime(glideFrom * (frequency / freq), t);
@@ -1293,7 +1370,17 @@ export class AudioEngine {
     }
     lfoToFilter.connect(filterA.frequency);
     lfoToFilter.connect(filterB.frequency);
-    filterA.connect(filterB);
+    const filterDrive = params.filterDrive ?? 0;
+    if (filterDrive > 0) {
+      const inside = this.ctx.createWaveShaper();
+      inside.curve = this.driveCurve(filterDrive);
+      inside.oversample = '2x';
+      const level = this.ctx.createGain();
+      level.gain.value = 1 / (1 + filterDrive * 0.8);
+      filterA.connect(inside); inside.connect(level); level.connect(filterB);
+    } else {
+      filterA.connect(filterB);
+    }
     const filter = filterB;
 
     const vca = this.ctx.createGain();
@@ -1522,9 +1609,22 @@ export class AudioEngine {
       band.Q.value = 0.7;
       const noiseGain = this.ctx.createGain();
       noiseGain.gain.setValueAtTime(this.kit.snareNoise ?? 0.62, t);
-      noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.19);
+      const snareDecay = this.kit.snareDecay ?? 0.19;
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, t + snareDecay);
       noise.connect(band); band.connect(noiseGain); noiseGain.connect(out);
-      noise.start(t); noise.stop(t + 0.2);
+      // The wires: what makes a snare a snare is the rattle above the
+      // shell, brighter and shorter than the body's noise.
+      const wires = this.kit.snareWires ?? 0;
+      if (wires > 0) {
+        const wireBand = this.ctx.createBiquadFilter();
+        wireBand.type = 'highpass';
+        wireBand.frequency.value = 5200;
+        const wireGain = this.ctx.createGain();
+        wireGain.gain.setValueAtTime(wires, t);
+        wireGain.gain.exponentialRampToValueAtTime(0.001, t + snareDecay * 0.7);
+        noise.connect(wireBand); wireBand.connect(wireGain); wireGain.connect(out);
+      }
+      noise.start(t); noise.stop(t + snareDecay + 0.01);
 
       // Tuned shell underneath, which is what stops it sounding like static.
       const tune = this.kit.snareTone ?? 1;
@@ -1591,10 +1691,11 @@ export class AudioEngine {
       out.gain.exponentialRampToValueAtTime(0.001, t + hatDecay);
       const highpass = this.ctx.createBiquadFilter();
       highpass.type = 'highpass';
-      highpass.frequency.value = 7800;
+      highpass.frequency.value = 7800 * ((this.kit.hatTone ?? 10200) / 10200);
       const bandpass = this.ctx.createBiquadFilter();
       bandpass.type = 'bandpass';
-      bandpass.frequency.value = 10200;
+      const hatTone = this.kit.hatTone ?? 10200;
+      bandpass.frequency.value = hatTone;
       bandpass.Q.value = 0.9;
       const panner = this.ctx.createStereoPanner();
       panner.pan.value = -0.18;
@@ -1609,6 +1710,16 @@ export class AudioEngine {
         osc.frequency.value = 812 * ratio;
         osc.connect(bandpass);
         oscillators.push(osc);
+      }
+      // Six squares alone are a pitched cluster; a cymbal also hisses.
+      const hatNoise = this.kit.hatNoise ?? 0;
+      if (hatNoise > 0) {
+        const hiss = this.ctx.createBufferSource();
+        hiss.buffer = this.noiseBuffer;
+        const hissGain = this.ctx.createGain();
+        hissGain.gain.value = hatNoise * 4;
+        hiss.connect(hissGain); hissGain.connect(bandpass);
+        hiss.start(t); hiss.stop(t + hatDecay);
       }
       bandpass.connect(highpass); highpass.connect(out);
       out.connect(panner); panner.connect(this.dryGain);

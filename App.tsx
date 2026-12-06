@@ -1308,6 +1308,17 @@ const App: React.FC = () => {
                     <Knob label="Noise" value={currentParams.noiseLevel} min={0} max={0.3} onChange={(v) => updateTrackParam('noiseLevel', v)} />
                     <Knob label="Res" value={currentParams.resonance} min={0} max={20} onChange={(v) => updateTrackParam('resonance', v)} color="text-neon-purple" />
                     <Knob label="Detune" value={currentParams.detune} min={0} max={50} onChange={(v) => updateTrackParam('detune', v)} color="text-neon-cyan" />
+                    <Knob label="F Drive" value={currentParams.filterDrive ?? 0} min={0} max={1} onChange={(v) => updateTrackParam('filterDrive', v)} color="text-neon-pink" />
+                    <Knob label="Vel>Flt" value={currentParams.velocityToFilter ?? 0} min={0} max={3} step={0.05} onChange={(v) => updateTrackParam('velocityToFilter', v)} color="text-neon-purple" />
+                    <button
+                      onClick={() => updateTrackParam('freePhase', !(currentParams.freePhase ?? false))}
+                      title="Free-running oscillators: each note starts its oscillators at different phases, so no two notes beat the same way"
+                      className={`h-8 self-center rounded border px-1.5 font-mono text-[7px] uppercase tracking-widest transition-colors ${
+                        currentParams.freePhase
+                          ? 'border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan'
+                          : 'border-zinc-800 bg-zinc-900/40 text-zinc-600 hover:text-zinc-300'}`}>
+                      Free osc
+                    </button>
                   </div>
 
                   <div className={paramSection === 'env' ? 'space-y-1' : 'hidden'}>
@@ -1396,6 +1407,7 @@ const App: React.FC = () => {
                   <Knob label="Size" value={globalFX.reverbSize ?? 2.4} min={0.6} max={5} step={0.1} onChange={(v) => updateGlobalFX('reverbSize', v)} color="text-white" size="sm" />
                   <Knob label="Damp" value={globalFX.reverbDamp ?? 0.25} min={0} max={1} onChange={(v) => updateGlobalFX('reverbDamp', v)} color="text-white" size="sm" />
                   <Knob label="Pre-D" value={globalFX.reverbPreDelay ?? 0.028} min={0} max={0.25} step={0.002} onChange={(v) => updateGlobalFX('reverbPreDelay', v)} color="text-white" size="sm" />
+                  <Knob label="Rv LoCut" value={globalFX.reverbLowCut ?? 10} min={10} max={600} step={5} onChange={(v) => updateGlobalFX('reverbLowCut', v)} color="text-white" size="sm" />
                 </div>
 
                 <h2 className="font-mono text-[9px] uppercase tracking-widest text-zinc-400 pt-1">Modulation</h2>

@@ -53,6 +53,7 @@ export function scheduleStep(
           // verse, lifted in the chorus — and this used to discard them, so
           // the whole song played flat out at track level with no contrast.
           playbackVolume * noteEvent.velocity,
+          noteEvent.velocity,
         );
       }
     } else if (track.steps) {

@@ -259,6 +259,7 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       chorusMix: 0.55, drive: 0.06, pan: 0,
       reverbSend: 0.3, delaySend: 0.22, phaserSend: 0,
       polyphony: 6,
+      filterDrive: 0.12,
     },
     // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
     // a chorused string-voice, not a filter sweep, so the filter barely moves
@@ -903,7 +904,8 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       width: 0.78, lowShelf: -1, lowMid: -1.5, presence: 2.5, airShelf: 3.5, glue: 0.4, masterDrive: 0.2,
       bassMono: 150, masterTrim: 0.51,
       kickPitch: 130, kickSweep: 0.025, kickHold: 0.022, kickDecay: 0.125, kickClick: 0.4,
-      snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25, snareNoise: 0.4, snareBand: 1500, snareRing: 0.1,
+      snareTone: 0.85, snareVerb: 0.35, snareClap: 0.25, snareNoise: 0.36, snareBand: 1500, snareRing: 0.1, snareDecay: 0.3, snareWires: 0.05,
+      hatNoise: 0.5, reverbLowCut: 220,
       tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
     },
   },

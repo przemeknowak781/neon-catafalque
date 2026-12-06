@@ -117,6 +117,21 @@ bars of Anemoia with each engine fall into the same clusters, and the
 closest old and new pair differs at -76.7 dB, as close as two renders of
 the old engine (-75.7 dB).
 
+**Options added while matching a record.** Each is off unless a patch or a
+song asks for it, and with all of them off a render of Anemoia falls in the
+same clusters as before they existed (closest old and new pair −76.8 dB).
+
+| where | option | what it is for |
+|---|---|---|
+| synth | `filterDrive` (knob: F Drive) | saturation between the filter's two stages, so the second stage smooths what the drive adds |
+| synth | `velocityToFilter` (Vel>Flt) | a louder note is a brighter one, in octaves of cutoff per unit of velocity |
+| synth | `freePhase` (Free osc) | each oscillator starts at one of sixteen phases instead of zero. Measured on the riff of the transcribed song it changed nothing that could be seen: notes already differ from one another through the per-note tuning drift. It is there to be heard, not because a number asked for it |
+| song | `cutoff` on a tape event | a part's filter as a multiple of its patch's, from that step on: a filter opening over an intro |
+| kick | `kickSweep`, `kickHold` | how fast the pitch falls, and how long the body stands at full level before decaying |
+| snare | `snareNoise`, `snareBand`, `snareRing`, `snareDecay`, `snareWires` | the noise's level, band and length, the shell's upper tone, and a brighter layer above 5 kHz |
+| hat | `hatNoise`, `hatTone` | noise under the six square oscillators, and where the band sits |
+| reverb | `reverbLowCut` (Rv LoCut) | a highpass on what is sent to the plate, so the bass and kick do not ring in it |
+
 Two smaller additions, both from the Juno-106 and both optional: an LFO delay
 (the vibrato fades in, 0-3 s, Roland's own range) and a per-patch voice count.
 
@@ -308,8 +323,8 @@ and bar by bar (`scripts/recording/features.py` and `compare.py`):
 | bass pitch class | the same in all 79 bars where there is a bass on one root (four intro bars and four breaks have none or a single stab; three bars split F and G) |
 | low-band onset pattern per bar, cosine | median 0.96 |
 | level per bar | correlation 0.95; 0.97 outside the seven break bars, where the recording has a voice and the render has not |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 46 / 23 / 16 / 9 / 7% |
-| side energy | recording 5.7%, render 5.7% |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 45 / 23 / 16 / 9 / 7% |
+| side energy | recording 5.7%, render 6.0% |
 
 The second version of those sounds matched the kick's decay time and lost
 its punch: a kick that loses 20 dB in 57 ms as a plain exponential is 4 dB
@@ -329,8 +344,12 @@ there is no hat there. In the groove the off-beat tick is real but faint,
 and the render's now measures −45 dB above 13 kHz against the recording's
 −45. With the hat no longer filling the top of the spectrum, the render's
 share above 6 kHz is 7% against the recording's 9%: that share was never
-the hat's. The snare got two controls it lacked, the level and the band of
-its noise, and sits within 2 dB of the recording's in five of seven bands.
+the hat's. The snare got the controls it lacked (the level, band and
+length of its noise, a brighter layer for the wires) and sits within 3 dB of
+the recording's in six of seven bands. The intro's rise turned out to be
+mostly a filter opening, so the riff's cutoff now moves through those four
+bars: its attacks above 6 kHz come up from −73 dB to −43, where the
+recording's come from silence to −36; before, they stood at −45 throughout.
 
 What is still missing: **the voice.** There is a low sung vocal in the middle
 of the mix whose fundamentals sit on the bass's harmonics, and without

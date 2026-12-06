@@ -69,6 +69,29 @@ export interface InstrumentParams {
    * to overlap the next chord's attack; at four voices every change is a cut.
    */
   polyphony?: number;
+  /**
+   * Free-running oscillators. Web Audio starts every oscillator at phase
+   * zero, so a detuned stack begins each note in phase and beats the same
+   * way every time: every note has the same attack and the same ripple
+   * after it, which no bank of analogue oscillators does. With this set,
+   * each oscillator of a note starts at one of sixteen phases, drawn from a
+   * seeded stream of its own.
+   */
+  freePhase?: boolean;
+  /**
+   * Saturation between the filter's two stages, 0-1. A ladder filter
+   * overdrives inside the filter, not after it: the second stage then
+   * smooths what the saturation added, which is why a driven Moog growls
+   * instead of fizzing. Absent means none, and the stages are joined as
+   * they always were.
+   */
+  filterDrive?: number;
+  /**
+   * How far a note's velocity moves the filter, in octaves per unit of
+   * velocity around 0.8. A louder note on almost any instrument is also a
+   * brighter one; without this, velocity is only a volume control.
+   */
+  velocityToFilter?: number;
 }
 
 export interface GlobalFXParams {
@@ -179,6 +202,16 @@ export interface GlobalFXParams {
   snareRing?: number;
   /** Hi-hat decay in seconds. Default 0.07. */
   hatDecay?: number;
+  /** Noise mixed into the hat's six square oscillators, 0-1. Default 0: metal only. */
+  hatNoise?: number;
+  /** Centre of the hat's band, in Hz. Default 10200. */
+  hatTone?: number;
+  /** How long the snare's noise rings, in seconds. Default 0.19. */
+  snareDecay?: number;
+  /** Level of a second, brighter noise layer above 5 kHz: the wires. Default 0. */
+  snareWires?: number;
+  /** Highpass on what is sent to the reverb, in Hz. Default none. */
+  reverbLowCut?: number;
 }
 
 /**
@@ -195,6 +228,13 @@ export interface TapeAutomation {
   tone?: number;
   /** Time constant of the glide, in seconds. */
   glide?: number;
+  /**
+   * Filter cutoff of a part, as a multiple of its patch's own, for notes
+   * that start from this step on: a filter opening over an intro. Not a
+   * tape move, but it travels with them because it is the same kind of
+   * thing, a setting a song changes while it plays.
+   */
+  cutoff?: Partial<Record<string, number>>;
 }
 
 export interface NoteEvent {

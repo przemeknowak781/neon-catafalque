@@ -227,7 +227,7 @@ const RIFF: Record<'tonic' | 'dominant', readonly string[]> = {
 };
 const PEDAL = 'E5';
 /** The hat's level: set so the render's off-beats measure as the recording's do above 13 kHz. */
-const HAT_LEVEL = 0.03;
+const HAT_LEVEL = 0.015;
 /**
  * The upper layer's E against its melody notes. In the recording it sits a
  * few dB under them (bar 28: -34 dB against -29); because the melody note
@@ -331,8 +331,16 @@ const FACE_LEVELS: Record<TrackType, number> = {
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: MIX_LEVELS.snare, kick: 0.62,
 };
 
-/** No tape moves: the recording is a clean modern master. */
-export const FACE_TAPE: readonly TapeAutomation[] = [];
+/**
+ * No tape moves: the recording is a clean modern master. What moves is the
+ * riff's filter, which opens through the intro: in the recording the riff's
+ * attacks above 6 kHz come up far faster than its level does, bar by bar.
+ */
+const INTRO_CUTOFF = [0.2, 0.36, 0.58, 0.85];
+export const FACE_TAPE: readonly TapeAutomation[] = [
+  ...INTRO_CUTOFF.map((scale, i) => ({ step: bar(i), cutoff: { lead: scale, pluck: scale } })),
+  { step: bar(4), cutoff: { lead: 1, pluck: 1 } },
+];
 
 export function buildFaceTracks(): Track[] {
   const score = buildScore();
