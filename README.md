@@ -323,8 +323,8 @@ and bar by bar (`scripts/recording/features.py` and `compare.py`):
 | bass pitch class | the same in all 79 bars where there is a bass on one root (four intro bars and four breaks have none or a single stab; three bars split F and G) |
 | low-band onset pattern per bar, cosine | median 0.96 |
 | level per bar | correlation 0.95; 0.97 outside the seven break bars, where the recording has a voice and the render has not |
-| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 45 / 23 / 16 / 9 / 7% |
-| side energy | recording 5.7%, render 6.0% |
+| band balance, 0–120 / –500 / –2k / –6k / –20k Hz | recording 41 / 22 / 17 / 11 / 9%, render 46 / 23 / 16 / 9 / 7% |
+| side energy | recording 5.7%, render 5.8% |
 
 The second version of those sounds matched the kick's decay time and lost
 its punch: a kick that loses 20 dB in 57 ms as a plain exponential is 4 dB
@@ -350,6 +350,34 @@ the recording's in six of seven bands. The intro's rise turned out to be
 mostly a filter opening, so the riff's cutoff now moves through those four
 bars: its attacks above 6 kHz come up from −73 dB to −43, where the
 recording's come from silence to −36; before, they stood at −45 throughout.
+
+**The master.** Measured to ITU-R BS.1770, the recording sits at −14.0 LUFS
+integrated with a true peak of −1.5 dBTP: the level Spotify normalises to,
+under the ceiling it asks for
+([Spotify for Artists](https://artists.spotify.com/help/article/loudness-normalization)).
+The render is now at −14.1 LUFS and −2.1 dBTP, 12.1 LU from peak to loudness
+against the recording's 12.5. It is not pushed further: once playback is
+normalised a louder master is only a more compressed one, and loudness-matched
+listening tests are mixed on whether listeners prefer more compression or
+less (a DTU study of remasters found no preference for the less compressed
+versions; Campbell, Paterson and van der Linde, JAES 2017, found it depends
+on how the compression is set).
+
+Where the parts overlap, from each rendered alone: above 500 Hz the riff (in
+the verse) and the pad (in the chorus) have every octave to themselves by
+more than 6 dB, which is where a hook wants to be. Below 250 Hz the kick and
+the bass are within 6 dB of each other in all three octaves, and from 250 to
+500 Hz four parts are. That is the crowded part of this mix, and of the
+recording's, and it is left as measured. The synths' own energy under
+150 Hz is 31 to 33 dB below the bass's, so a highpass on them would have
+bought nothing and none was added.
+
+A faint bed of hiss, about 45 dB under the mix, now runs through the song
+(the Tape section's Hiss knob; zero removes it). The recording has none.
+The idea that a shared noise floor glues parts together is studio practice
+and no controlled listening test of it turned up, so this one is taste,
+its author's, and is labelled as that. Because the hiss goes through the
+tape stage, the whole mix is 45 ms later than without it.
 
 What is still missing: **the voice.** There is a low sung vocal in the middle
 of the mix whose fundamentals sit on the bass's harmonics, and without

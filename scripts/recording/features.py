@@ -28,6 +28,15 @@ ld = np.array([db(f) for f in fr if f > 1e-4])
 corr = (L*R).sum()/np.sqrt((L*L).sum()*(R*R).sum()); sratio = (side**2).sum()/((mid**2).sum()+(side**2).sum())
 print(f'bars {nb}  peak {db(peak):.2f} dBFS  rms {db(rms):.2f} dBFS  crest {db(peak)-db(rms):.2f} dB  loudness spread {ld.std():.2f} dB')
 print(f'stereo correlation {corr:.3f}  side energy {100*sratio:.1f}%')
+try:
+    # Integrated loudness to ITU-R BS.1770 (K-weighting, gating), and the
+    # true peak as that standard estimates it, from the signal oversampled 4x.
+    import pyloudnorm
+    lufs = pyloudnorm.Meter(sr).integrated_loudness(y)
+    tp = db(np.abs(sg.resample_poly(y, 4, 1, axis=0)).max())
+    print(f'integrated loudness {lufs:.1f} LUFS  true peak {tp:.2f} dBTP  peak-to-loudness {tp-lufs:.1f} LU')
+except ImportError:
+    pass
 print('band balance  ' + '  '.join(f'{lo}-{hi}Hz {100*v:.0f}%' for lo, hi, v in zip([0]+edges, edges+[20000], br)))
 x = librosa.resample(mid.astype(np.float32), orig_sr=sr, target_sr=22050); s2 = 22050; hop = 256
 C = np.abs(librosa.cqt(x, sr=s2, hop_length=hop, fmin=librosa.note_to_hz('C1'), n_bins=84, bins_per_octave=12, filter_scale=1.0))
