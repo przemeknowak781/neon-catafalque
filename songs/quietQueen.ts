@@ -128,9 +128,9 @@ const LEAD_LINE: Table = ([
 export const SYNTH_BLOCKS: readonly (readonly [Table, readonly (readonly [number, number])[]])[] = [
   // The low line in octaves: the intro, quieter under the first verse, and where the voice rests.
   [SYNTH_INTRO, [[1, 1], [5, 1], [9, 0.6], [13, 0.6], [49, 1], [53, 1], [113, 1], [117, 1]]],
-  [SYNTH_UNDER_LEAD, [[17, 0.73], [37, 0.73], [57, 0.73], [77, 0.73], [89, 0.73], [109, 0.73]]],
-  [SYNTH_FULL, [[141, 0.51], [145, 0.51], [149, 0.51], [153, 0.51]]],
-  [SYNTH_RETURN, [[179, 0.65], [183, 0.57], [187, 0.57], [191, 0.57]]],
+  [SYNTH_UNDER_LEAD, [[17, 1], [37, 1], [57, 1], [77, 1], [89, 1], [109, 1]]],
+  [SYNTH_FULL, [[141, 1], [145, 1], [149, 1], [153, 1]]],
+  [SYNTH_RETURN, [[179, 1], [183, 1], [187, 1], [191, 1]]],
 ];
 const hasKit = (b: number) => { const n = b + 1; return n <= 120 || (n >= 141 && n <= 160) || (n >= 179 && n <= 194); };
 
@@ -151,7 +151,7 @@ function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
   const up = (table: Table, by: number, level: number): Table => table.map(([st, p, l, v]) => [st, engineName(midiOf(p) + by), l, v * level] as const);
   for (const first of LEAD_BLOCKS) { put(lead, LEAD_LINE, first, 0.8); put(lead, up(LEAD_LINE, 12, 0.6), first, 0.8); }
   // Bars 137-140: the lead alone, an octave up, before the full section.
-  put(lead, up(LEAD_LINE, 12, 1), 137, 1);
+  put(lead, up(LEAD_LINE, 12, 1), 137, 0.85);
   // Bar 178, the way back in: four falling eighths in octaves on the last
   // two beats, alone in the 'other' stem after a silent bar.
   for (const [step, pitch] of [[8, 'B4'], [10, 'A#4'], [12, 'G#4'], [14, 'F#4']] as const) {
@@ -206,54 +206,18 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
 
 /** Track levels, set against the recording: see the README for both sides. */
 const QUEEN_LEVELS: Record<TrackType, number> = {
-  lead: 0.085, pluck: 0.36, pad: 0.123, bass: 0.3,
+  lead: 0.2, pluck: 0.36, pad: 0.09, bass: 0.58,
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.33, kick: 0.095,
 };
 
-/**
- * What the song moves while it plays, each from the recording.
- *
- * - Noise. Between the drum hits the recording's top octave (10-16 kHz)
- *   stands 10 to 14 dB higher in the lead sections than in the verses, at
- *   one level through the bar and wide: a bed of noise. It comes in with
- *   the lead's pick-up and is gone a quarter into the verse. Under the full
- *   section and the last verses it is there again, some 7 dB lower.
- * - The low synth's filter. Under the first verse (bars 9-16) the stem's
- *   centre of gravity falls from about 650 Hz to 450; when the song comes
- *   back at bar 179 the chords have no partials to speak of above 800 Hz,
- *   and they open again over eight bars and further in the last four.
- */
-const NOISE_LEAD = 0.45;
-const NOISE_FULL = 0.2;
-const at = (barNumber: number, step = 0) => bar(barNumber - 1) + step;
-export const QUEEN_TAPE: readonly TapeAutomation[] = [
-  { step: 0, cutoff: { pad: 1 }, noise: 0 },
-  { step: at(9), cutoff: { pad: 0.3 } },
-  { step: at(16, 12), cutoff: { pad: 1 } },
-  ...[17, 37, 57, 77, 89, 109].flatMap((b) => [
-    { step: at(b - 1, 12), noise: NOISE_LEAD },
-    { step: at(b + 4, 2), noise: 0 },
-  ]),
-  { step: at(141), noise: NOISE_FULL },
-  { step: at(157), noise: 0 },
-  { step: at(178, 8), noise: NOISE_LEAD, cutoff: { pad: 0.16 } },
-  { step: at(183), noise: NOISE_FULL, cutoff: { pad: 0.4 } },
-  { step: at(187), cutoff: { pad: 1 } },
-  { step: at(191), noise: 0, cutoff: { pad: 1.5 } },
-];
-
-/**
- * The voice's line is written and kept, and muted: its author asked for it
- * to be silent while the synths are voiced. Unmute the track to hear it.
- */
-const MUTED = new Set<TrackType>(['pluck']);
+export const QUEEN_TAPE: readonly TapeAutomation[] = [];
 
 export function buildQueenTracks(): Track[] {
   const notes = buildNotes();
   const steps = buildDrums();
   const order: TrackType[] = ['lead', 'pluck', 'pad', 'bass', 'fx', 'hihat', 'snare', 'kick'];
   return order.map((id) => ({
-    id, ...TRACK_META[id], volume: QUEEN_LEVELS[id], isCollapsed: id === 'pad', isMuted: MUTED.has(id), isSoloed: false,
+    id, ...TRACK_META[id], volume: QUEEN_LEVELS[id], isCollapsed: id === 'pad', isMuted: false, isSoloed: false,
     ...(id in notes ? { notes: notes[id as keyof typeof notes] } : { steps: steps[id as keyof typeof steps] }),
   }));
 }
