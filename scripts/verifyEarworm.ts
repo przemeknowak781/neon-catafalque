@@ -1226,8 +1226,15 @@ for (const song of BUILT_IN_SONGS) {
   const sungBars = new Set(voice.map((n) => Math.floor(n.startStep / 64) * 4 + 1));
   record('second transcription: the voice\'s lines play in the blocks the vocal stem sings them, and not under the lead', 'measured', 1.0,
     VOICE_BLOCKS.A.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#3')) &&
-    VOICE_BLOCKS.B.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 + 14 && n.note === 'F#3')) &&
+    VOICE_BLOCKS.B.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 + 13 && n.note === 'F#3')) &&
     LEAD_BLOCKS.every((b) => !voice.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)) && sungBars.size > 20);
+  // One voice: no two of its notes overlap, and inside a verse line no leap is wider than a minor sixth.
+  const sorted = [...voice].sort((x, y) => x.startStep - y.startStep);
+  const overlaps = sorted.filter((n, i) => i > 0 && sorted[i - 1].startStep + sorted[i - 1].duration > n.startStep).length;
+  const verse = sorted.filter((n) => n.startStep >= 20 * 16 && n.startStep < 24 * 16);
+  const widest = Math.max(...verse.slice(1).map((n, i) => Math.abs(noteToMidi(n.note) - noteToMidi(verse[i].note))));
+  record('second transcription: the sung line is one voice, without overlaps or leaps wider than a minor sixth in a verse', 'measured', 1.0,
+    overlaps === 0 && widest <= 8, overlaps);
   // The lead: D#5 C#5 B4 falling through A#4 and G#4 to F#4, in the six blocks that carry it.
   const leadNotes = notesOn('lead');
   const falls = LEAD_BLOCKS.every((first) => ['D#5', 'C#5', 'B4', 'A#4', 'G#4', 'F#4'].join() ===

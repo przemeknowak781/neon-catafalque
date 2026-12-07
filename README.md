@@ -6,7 +6,7 @@
 
 <sub>
 Twelve scales · twelve keys · seven song forms · eight progressions · forty-two synth patches · two written songs and two transcriptions · a piano that harmonises what you play<br>
-Web Audio synthesis · a tape stage · MIDI and WAV export · 117 conformance checks · runs entirely in the browser, no server and no account
+Web Audio synthesis · a tape stage · MIDI and WAV export · 118 conformance checks · runs entirely in the browser, no server and no account
 </sub>
 
 </div>
@@ -28,7 +28,7 @@ PASS     99.7%    90%  §2.1B / §8B    exactly 1 atypical turning point per 4 b
 PASS     88.8%    85%  §3.3 / §4.1    stepwise ratio 0.7-0.9
 PASS     99.8%    85%  §2.2 / §8C     mean information content 1.5-4 bits
 PASS     92.4%    85%  §6             lead agrees with the chord on beats 1 and 3
-...                                   117 checks, 1944 generated songs
+...                                   118 checks, 1944 generated songs
 ```
 
 ---
@@ -510,6 +510,19 @@ voice of bars 129–136 and a second voice in the ending are there at all.
 The figures are still far from 100%: part of that is the model (it hears
 harmonics as notes and splits held notes), part is real.
 
+For the voice the model alone was not enough: the author found the line
+ragged, with odd leaps. A transcription model hears a voice's harmonics as
+notes an octave up, drops quiet syllables, and where the ending's line is
+doubled at the octave it jumps between the two. So the sung lines are built
+by `scripts/recording/voiceline.py`: the pitch of every sixteenth is pYIN's
+(one voice by construction), voted over the blocks, snapped to the key, with
+short leaps folded back and rests of up to two sixteenths sung through, and
+a held pitch struck again only where the model hears a syllable start. The
+verse lines are 17 and 21 notes over four bars with every sixteenth sung;
+the ending's doubled line is written in its lower octave. The price shows
+in the cell figures (voice 57% / 39%): the model counts the gaps the synth
+now sings through.
+
 What is still not the song, and no figure above says otherwise:
 
 - A synth stands where a person sings. Above 6 kHz the voice line is 8 dB
@@ -646,7 +659,7 @@ generator and every export work without one.
 
 ```bash
 npm run build            # production bundle
-npm run verify:earworm   # the 117 conformance checks
+npm run verify:earworm   # the 118 conformance checks
 npm run typecheck
 npm run mix              # render a song headlessly and measure it
 ```
