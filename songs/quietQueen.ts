@@ -177,9 +177,6 @@ function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
   return { lead: lead.notes, pluck: voice.notes, pad: pad.notes, bass: bass.notes };
 }
 
-/** Bars (1-based) whose first beat carries a burst of noise. */
-export const NOISE_HITS = [17, 21, 37, 41, 57, 61, 77, 81, 89, 93, 109, 113, 141, 157, 179, 183, 191] as const;
-
 function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]> {
   const blank = (): SequencerStep[] => Array.from({ length: QUEEN_STEPS }, () => ({ active: false, velocity: 0 }));
   const kick = blank(), snare = blank(), hihat = blank(), fx = blank();
@@ -193,11 +190,6 @@ function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]
   }
   // Bar 161: the downbeat, and then the kit is gone.
   hit(kick, bar(160), 1);
-  // Noise, as hits and not as a bed. Above 8 kHz the recording's floor
-  // between the drum strokes jumps 5 to 8 dB on the first beat of every
-  // lead block and of the verse after it, and is back within two beats: a
-  // burst of noise on the bar line. The FX track's hit is one.
-  for (const b of NOISE_HITS) hit(fx, bar(b - 1), b === 141 || b === 179 ? 1 : 0.8);
   return { kick, snare, hihat, fx };
 }
 
@@ -219,21 +211,31 @@ const QUEEN_LEVELS: Record<TrackType, number> = {
 };
 
 /**
- * The low synth's filter, and nothing else: the stems show no sweep. Under
- * the first verse the stem's centre of gravity falls from about 650 Hz to
- * 450; where the song comes back at bar 179 the chords are at their darkest
- * and open over the eight bars after, and a little further in the last four.
+ * Filter moves, made the way Face My Face's were: by section, as a mix
+ * decision its author asked for, not read off the recording (whose stems
+ * show only the first of these, the low synth darker under the first verse).
+ *
+ * - The low synth opens through the first four bars, sits back under the
+ *   first verse and is fully open where it stands alone.
+ * - The lead is open in its blocks; the chords under it sit a little back.
+ * - The chords open bar by bar across each eight bars of the full section
+ *   and across the last verses, so those sections grow instead of arriving
+ *   all at once, and close again over the last four bars.
  */
-const from = (barNumber: number, step = 0) => bar(barNumber - 1) + step;
+const INTRO_CUTOFF = [0.35, 0.5, 0.7, 0.9];
+const from = (barNumber: number) => bar(barNumber - 1);
+const opening = (first: number): TapeAutomation[] =>
+  Array.from({ length: 8 }, (_, i) => ({ step: from(first + i), cutoff: { pad: Math.round((0.65 + (0.6 * i) / 7) * 100) / 100 } }));
 export const QUEEN_TAPE: readonly TapeAutomation[] = [
-  { step: 0, cutoff: { pad: 1 } },
+  ...INTRO_CUTOFF.map((scale, i) => ({ step: from(1 + i), cutoff: { pad: scale } })),
+  { step: from(5), cutoff: { pad: 1 } },
   { step: from(9), cutoff: { pad: 0.7 } },
-  { step: from(16, 12), cutoff: { pad: 1 } },
-  { step: from(178, 8), cutoff: { pad: 0.6 } },
-  { step: from(183), cutoff: { pad: 0.8 } },
-  { step: from(187), cutoff: { pad: 1 } },
-  { step: from(191), cutoff: { pad: 1.25 } },
-];
+  ...[17, 37, 57, 77, 89, 109, 179].map((b) => ({ step: from(b), cutoff: { pad: 0.85, lead: 1.1 } })),
+  ...[49, 113].map((b) => ({ step: from(b), cutoff: { pad: 1.1 } })),
+  { step: from(137), cutoff: { lead: 1.1 } },
+  ...opening(141), ...opening(149), ...opening(183),
+  ...[0, 1, 2, 3].map((i) => ({ step: from(191 + i), cutoff: { pad: Math.round((1.25 - i * 0.1) * 100) / 100 } })),
+].sort((x, y) => x.step - y.step);
 
 /**
  * The voice's line is written and kept, and muted: its author asked for it

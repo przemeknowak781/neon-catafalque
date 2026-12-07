@@ -1006,8 +1006,11 @@ export const SONG_PRESETS: readonly SongPreset[] = [
     note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a dark line in fifths, a near-triangle lead, a dark kit without a hat, and a synth standing where the voice sings. Voiced against the separated stems. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
     lead: 'Queen Lead', bass: 'Queen Bass', pad: 'Queen Pad', pluck: 'Queen Voice',
     fx: {
-      reverbMix: 0.45, reverbSize: 3.2, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 300,
-      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.5, delayMix: 0.7, delayDamp: 2400, delayPingPong: true,
+      // Space as in the other transcription, by ear and at its author's
+      // asking rather than from the recording: a longer plate and a
+      // dotted-eighth echo that crosses between the channels.
+      reverbMix: 0.5, reverbSize: 2.9, reverbDamp: 0.45, reverbPreDelay: 0.035, reverbLowCut: 280,
+      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.36, delayMix: 0.85, delayDamp: 2400, delayPingPong: true,
       chorusMix: 1, phaserMix: 0, flangerMix: 0,
       sidechain: 0.15, sidechainRelease: 0.1,
       width: 1.0, lowShelf: 0, lowMid: 0, presence: 0, airShelf: 1, glue: 0.4, masterDrive: 0.2,
@@ -1019,7 +1022,10 @@ export const SONG_PRESETS: readonly SongPreset[] = [
       // and the rhythm fell apart.
       kickPitch: 75, kickSweep: 0.012, kickHold: 0.05, kickDecay: 0.17, kickClick: 0.25,
       snareTone: 0.3, snareVerb: 0.5, snareClap: 0.2, snareNoise: 0.5, snareBand: 2400, snareRing: 0.06, snareWires: 0.06,
-      tapeWow: 0, tapeFlutter: 0, tapeHiss: 0, tapeTone: 0,
+      // The same faint bed of hiss as the other transcription, some 45 dB
+      // under the mix, for the synths to sit in. Not from the recording.
+      // Turn the Hiss knob to zero to hear the song without it.
+      tapeWow: 0, tapeFlutter: 0, tapeHiss: 0.06, tapeTone: 0,
     },
   },
 ];

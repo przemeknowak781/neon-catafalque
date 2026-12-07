@@ -361,6 +361,13 @@ export class AudioEngine {
     this.delayDampR.type = 'lowpass';
     this.delayDamp.frequency.value = 2600;
     this.delayDampR.frequency.value = 2600;
+    // No peak at the cutoff. A lowpass's Q is in dB, and the default of 1
+    // lifts the band just under the cutoff by 2 dB. Inside the feedback
+    // loop that is a gain of 1.25 on every pass, so any feedback above
+    // 0.64 (0.80 a tap) grew without end as a tone at the damping
+    // frequency, well inside the 0.85 the control allows.
+    this.delayDamp.Q.value = -3.01;
+    this.delayDampR.Q.value = -3.01;
     this.delayPanL = this.ctx.createStereoPanner();
     this.delayPanR = this.ctx.createStereoPanner();
     this.delayPanL.pan.value = 0;
@@ -885,7 +892,9 @@ export class AudioEngine {
     set(this.delayNode.delayTime, time);
     set(this.delayNodeR.delayTime, time);
 
-    // Feedback at or above 1.0 is a runaway loop; keep it strictly below. With
+    // Feedback at or above 1.0 is a runaway loop; keep it strictly below.
+    // That holds only because the loop's damping filters have no resonant
+    // peak (see where they are made). With
     // crossed taps the loop passes through both, so each carries the square
     // root of the intended regeneration.
     const feedback = Math.min(params.delayFeedback, 0.85);

@@ -554,15 +554,32 @@ softer or is plainly measured:
   resonance: closer to the stem up to 1.4 kHz, and darker than the stem
   above, on purpose.
 - **The lead keeps its two triangles.** It was 4 to 6 dB too loud against
-  its stem and is lowered; its echo is a little longer (feedback 0.5).
-- **Noise is hits, not a bed**: a short burst from the FX track on the first
-  beat of each lead block and of the verse after it. This is the least
-  certain thing in the file. What the recording shows there may as well be
-  the tail of the section before; the hits bring the render to the stem's
-  level between 2 and 8 kHz on those beats, and the FX track can be muted.
-- **Filter moves are small**, as the recording's are: the low synth closes
-  a little under the first verse and opens over the return at bar 179.
-  Nothing in the stems sweeps.
+  its stem and is lowered.
+- **Filters, effects and noise are done as they were for Face My Face**,
+  which its author pointed back to: as mix decisions made at their asking,
+  not as things read off the recording, and labelled so. The low synth
+  opens through the first four bars, sits back under the first verse and
+  is fully open where it stands alone; the lead is open in its blocks and
+  the chords under it sit a little back; the chords open bar by bar across
+  each eight bars of the full section and of the last verses, and close
+  over the last four bars. The space is that song's too: a longer plate
+  and a dotted-eighth echo that crosses between the channels (feedback
+  0.36). And the noise is that song's faint bed of tape hiss, about 45 dB
+  under the mix (the Hiss knob; zero removes it), where the reverted
+  attempt had laid a loud bed of its own under the lead sections and a
+  first redo had put bursts on the bar lines. Because the hiss goes
+  through the tape stage, the whole mix is 45 ms later than without it.
+- **The echo could run away, and no longer can.** While voicing, a
+  feedback of 0.65 grew without end. The lowpass inside the echo's loop
+  had the default Q, which for a lowpass is a 2 dB peak just under the
+  cutoff: a gain of 1.25 on every pass, so any feedback over 0.64 was a
+  loop gain above one, inside the 0.85 the control allows. The peak is
+  removed (Q of −3 dB). The lead alone with the feedback at 0.8: the old
+  engine ends pinned at −3.8 dB, also through sixteen bars in which the
+  lead does not play; the new one holds the lead's own level and those
+  bars fall to −81 dB. Every song's echo loses that peak: forty bars of
+  Face My Face differ by −29.7 dB of the signal between the two engines
+  (two renders of one engine differ by −82 dB) and its level by 0.01 dB.
 
 Section by section the synth stem and its render are within about 2 dB of
 each other, except the first lead block (render 4 dB over). With the

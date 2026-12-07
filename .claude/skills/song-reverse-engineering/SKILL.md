@@ -297,9 +297,14 @@ and render and close the gaps:
   630 Hz. For a sound whose brightness does not move, set it to 0.
 - **Noise in a production is rarely a hiss.** A higher floor in the top
   octave in some sections is not a reason to lay a bed of noise under them.
-  When the user asks for noise, filters or effects, ask what they hear and
-  where, or add the smallest conventional thing (a burst on a section's
-  first beat, on a track they can mute) and say it is a guess.
+  When the user asks for filters, effects and noise after the transcription
+  stands, they mean the mix treatment Face My Face has, not a measurement:
+  filter moves by section in the song's tape list (a part opening through
+  the intro, sitting back under a verse, opening bar by bar across a
+  chorus), a longer plate with a dotted-eighth crossing echo, and the faint
+  tape hiss (`tapeHiss: 0.06`). Copy that song's values, label them as the
+  author's ask, and remember the tape stage delays the render by 45 ms
+  (add 0.045 to the render's phase in every comparison).
 - **Lead and pad**: harmonic levels of a note played alone give the waveform
   and the cutoff; mid against side gives the width (unison, chorus); the
   level of each layer and of each note of a figure, note by note, gives the

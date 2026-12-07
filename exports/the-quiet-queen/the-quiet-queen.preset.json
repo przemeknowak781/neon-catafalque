@@ -1,7 +1,7 @@
 {
   "format": "neon-catafalque-preset",
   "version": 1,
-  "savedAt": "2026-12-07T20:46:55.978Z",
+  "savedAt": "2026-12-07T20:54:52.931Z",
   "theme": "The Quiet Queen",
   "bpm": 136,
   "masterVolume": 0.6,
@@ -138,8 +138,8 @@
   },
   "globalFX": {
     "delayTime": 0.33,
-    "delayFeedback": 0.5,
-    "reverbMix": 0.45,
+    "delayFeedback": 0.36,
+    "reverbMix": 0.5,
     "width": 1,
     "lowShelf": 0,
     "airShelf": 1,
@@ -152,16 +152,16 @@
     "flangerFeedback": 0.5,
     "delayDivision": 0.75,
     "delayPingPong": true,
-    "reverbSize": 3.2,
-    "reverbDamp": 0.5,
+    "reverbSize": 2.9,
+    "reverbDamp": 0.45,
     "sidechain": 0.15,
     "sidechainRelease": 0.1,
     "chorusMix": 1,
-    "delayMix": 0.7,
+    "delayMix": 0.85,
     "delayDamp": 2400,
-    "reverbPreDelay": 0.03,
+    "reverbPreDelay": 0.035,
     "phaserDepth": 0.5,
-    "reverbLowCut": 300,
+    "reverbLowCut": 280,
     "lowMid": 0,
     "presence": 0,
     "bassMono": 150,
@@ -181,7 +181,7 @@
     "snareWires": 0.06,
     "tapeWow": 0,
     "tapeFlutter": 0,
-    "tapeHiss": 0,
+    "tapeHiss": 0.06,
     "tapeTone": 0
   },
   "mixer": {
@@ -198,6 +198,30 @@
     {
       "step": 0,
       "cutoff": {
+        "pad": 0.35
+      }
+    },
+    {
+      "step": 16,
+      "cutoff": {
+        "pad": 0.5
+      }
+    },
+    {
+      "step": 32,
+      "cutoff": {
+        "pad": 0.7
+      }
+    },
+    {
+      "step": 48,
+      "cutoff": {
+        "pad": 0.9
+      }
+    },
+    {
+      "step": 64,
+      "cutoff": {
         "pad": 1
       }
     },
@@ -208,33 +232,238 @@
       }
     },
     {
-      "step": 252,
+      "step": 256,
       "cutoff": {
-        "pad": 1
+        "pad": 0.85,
+        "lead": 1.1
       }
     },
     {
-      "step": 2840,
+      "step": 576,
       "cutoff": {
-        "pad": 0.6
+        "pad": 0.85,
+        "lead": 1.1
+      }
+    },
+    {
+      "step": 768,
+      "cutoff": {
+        "pad": 1.1
+      }
+    },
+    {
+      "step": 896,
+      "cutoff": {
+        "pad": 0.85,
+        "lead": 1.1
+      }
+    },
+    {
+      "step": 1216,
+      "cutoff": {
+        "pad": 0.85,
+        "lead": 1.1
+      }
+    },
+    {
+      "step": 1408,
+      "cutoff": {
+        "pad": 0.85,
+        "lead": 1.1
+      }
+    },
+    {
+      "step": 1728,
+      "cutoff": {
+        "pad": 0.85,
+        "lead": 1.1
+      }
+    },
+    {
+      "step": 1792,
+      "cutoff": {
+        "pad": 1.1
+      }
+    },
+    {
+      "step": 2176,
+      "cutoff": {
+        "lead": 1.1
+      }
+    },
+    {
+      "step": 2240,
+      "cutoff": {
+        "pad": 0.65
+      }
+    },
+    {
+      "step": 2256,
+      "cutoff": {
+        "pad": 0.74
+      }
+    },
+    {
+      "step": 2272,
+      "cutoff": {
+        "pad": 0.82
+      }
+    },
+    {
+      "step": 2288,
+      "cutoff": {
+        "pad": 0.91
+      }
+    },
+    {
+      "step": 2304,
+      "cutoff": {
+        "pad": 0.99
+      }
+    },
+    {
+      "step": 2320,
+      "cutoff": {
+        "pad": 1.08
+      }
+    },
+    {
+      "step": 2336,
+      "cutoff": {
+        "pad": 1.16
+      }
+    },
+    {
+      "step": 2352,
+      "cutoff": {
+        "pad": 1.25
+      }
+    },
+    {
+      "step": 2368,
+      "cutoff": {
+        "pad": 0.65
+      }
+    },
+    {
+      "step": 2384,
+      "cutoff": {
+        "pad": 0.74
+      }
+    },
+    {
+      "step": 2400,
+      "cutoff": {
+        "pad": 0.82
+      }
+    },
+    {
+      "step": 2416,
+      "cutoff": {
+        "pad": 0.91
+      }
+    },
+    {
+      "step": 2432,
+      "cutoff": {
+        "pad": 0.99
+      }
+    },
+    {
+      "step": 2448,
+      "cutoff": {
+        "pad": 1.08
+      }
+    },
+    {
+      "step": 2464,
+      "cutoff": {
+        "pad": 1.16
+      }
+    },
+    {
+      "step": 2480,
+      "cutoff": {
+        "pad": 1.25
+      }
+    },
+    {
+      "step": 2848,
+      "cutoff": {
+        "pad": 0.85,
+        "lead": 1.1
       }
     },
     {
       "step": 2912,
       "cutoff": {
-        "pad": 0.8
+        "pad": 0.65
+      }
+    },
+    {
+      "step": 2928,
+      "cutoff": {
+        "pad": 0.74
+      }
+    },
+    {
+      "step": 2944,
+      "cutoff": {
+        "pad": 0.82
+      }
+    },
+    {
+      "step": 2960,
+      "cutoff": {
+        "pad": 0.91
       }
     },
     {
       "step": 2976,
       "cutoff": {
-        "pad": 1
+        "pad": 0.99
+      }
+    },
+    {
+      "step": 2992,
+      "cutoff": {
+        "pad": 1.08
+      }
+    },
+    {
+      "step": 3008,
+      "cutoff": {
+        "pad": 1.16
+      }
+    },
+    {
+      "step": 3024,
+      "cutoff": {
+        "pad": 1.25
       }
     },
     {
       "step": 3040,
       "cutoff": {
         "pad": 1.25
+      }
+    },
+    {
+      "step": 3056,
+      "cutoff": {
+        "pad": 1.15
+      }
+    },
+    {
+      "step": 3072,
+      "cutoff": {
+        "pad": 1.05
+      }
+    },
+    {
+      "step": 3088,
+      "cutoff": {
+        "pad": 0.95
       }
     }
   ],

@@ -24,7 +24,8 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
-import { LEAD_BLOCKS, NOISE_HITS, QUEEN_BPM, QUEEN_STEPS, QUEEN_TAPE, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
+import { SONG_PRESETS } from '../constants';
+import { LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, QUEEN_TAPE, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
 import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
@@ -1250,17 +1251,22 @@ for (const song of BUILT_IN_SONGS) {
   record('second transcription: the voice\'s line is kept and muted, and nothing else is', 'measured', 1.0,
     !!voiceTrack && voiceTrack.isMuted === true && (voiceTrack.notes ?? []).length > 200 && voiceTrack.volume > 0 &&
     tracks.filter((t) => t.isMuted).length === 1);
-  // Noise is a hit on the bar line where a lead block starts or ends, never a bed: no noise or hiss move in the song.
-  const fxHits = (tracks.find((t) => t.id === 'fx')?.steps ?? []).flatMap((st, i) => (st.active ? [i] : []));
-  record('second transcription: noise only as hits on the first beat of section starts, and no hiss', 'measured', 1.0,
-    fxHits.join() === NOISE_HITS.map((b) => (b - 1) * 16).join() && LEAD_BLOCKS.every((b) => fxHits.includes((b - 1) * 16) && fxHits.includes((b + 3) * 16)) &&
-    QUEEN_TAPE.every((e) => e.hiss === undefined), fxHits.length);
-  // The only thing the song moves is the low synth's filter, and gently.
+  // Noise is the preset's faint hiss, as in the other transcription: no hits, no moves of it.
+  const queenFx = SONG_PRESETS.find((x) => x.name === 'The Quiet Queen')?.fx;
+  const faceFx = SONG_PRESETS.find((x) => x.name === 'Face My Face')?.fx;
+  record('second transcription: a faint bed of hiss at the other transcription\'s level, and no noise hits', 'measured', 1.0,
+    queenFx?.tapeHiss === faceFx?.tapeHiss && (queenFx?.tapeHiss ?? 0) > 0 && (queenFx?.tapeHiss ?? 1) <= 0.1 &&
+    (tracks.find((t) => t.id === 'fx')?.steps ?? []).every((st) => !st.active) && QUEEN_TAPE.every((e) => e.hiss === undefined),
+    queenFx?.tapeHiss ?? 0);
+  // Filter moves by section: the low synth opens through the intro and across the full section, and the echo cannot run away.
   const padAt = (barNumber: number) => [...QUEEN_TAPE].filter((e) => e.cutoff?.pad !== undefined && e.step <= (barNumber - 1) * 16)
     .sort((x, y) => x.step - y.step).pop()?.cutoff?.pad ?? 1;
-  record('second transcription: the low synth\'s filter closes a little under the first verse and opens over the return', 'measured', 1.0,
-    QUEEN_TAPE.every((e) => Object.keys(e.cutoff ?? {}).join() === 'pad' && (e.cutoff?.pad ?? 1) >= 0.5 && (e.cutoff?.pad ?? 1) <= 1.5) &&
-    padAt(1) === 1 && padAt(10) < 1 && padAt(17) === 1 && padAt(179) < padAt(183) && padAt(183) < padAt(187) && padAt(187) < padAt(192));
+  const rises = (first: number, n: number) => Array.from({ length: n - 1 }, (_, i) => padAt(first + i) < padAt(first + i + 1)).every(Boolean);
+  record('second transcription: the low synth opens through the intro and across the full section, and closes at the end', 'measured', 1.0,
+    QUEEN_TAPE.every((e) => Object.keys(e.cutoff ?? {}).every((part) => part === 'pad' || part === 'lead') &&
+      Object.values(e.cutoff ?? {}).every((v) => (v ?? 1) >= 0.3 && (v ?? 1) <= 1.3)) &&
+    rises(1, 5) && padAt(10) < 1 && rises(141, 8) && rises(149, 8) && rises(183, 8) && padAt(194) < padAt(191) &&
+    (queenFx?.delayFeedback ?? 1) < 0.64);
 }
 
 // --- live harmony ------------------------------------------------------------
