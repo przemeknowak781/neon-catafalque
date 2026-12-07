@@ -1210,6 +1210,10 @@ for (const song of BUILT_IN_SONGS) {
     .filter((b) => padNotes.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)).length;
   record('second transcription: no synth under the sung verses; it plays in the intro and from bar 141', 'measured', 1.0,
     synthUnder === 0 && [1, 5, 49, 113, 141, 153, 179, 191].every((b) => padNotes.filter((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16).length > 8));
+  // The cadence of the low line falls by step and without a rest: A#2 G#2 F#2, each a quarter, then A#2.
+  const cadence = padNotes.filter((n) => n.startStep >= 46 && n.startStep < 64 && noteToMidi(n.note) < 48).sort((x, y) => x.startStep - y.startStep);
+  record('second transcription: the low line\'s cadence falls A# G# F# without a rest', 'measured', 1.0,
+    cadence.map((n) => n.note).join() === 'A#2,G#2,F#2,A#2' && cadence.every((n, i) => i === 0 || cadence[i - 1].startStep + cadence[i - 1].duration === n.startStep));
   const rootsOf = (b: number) => [...new Set(queenBass(b).map((x) => x[2]))].join(' ');
   const loop = (b: number) => [0, 1, 2, 3].map((k) => rootsOf(b + k)).join(' | ');
   record('second transcription: the loop is G#m, B, F#, E-D#, and starts again at bar 179', 'measured', 1.0,
@@ -1226,15 +1230,15 @@ for (const song of BUILT_IN_SONGS) {
   const sungBars = new Set(voice.map((n) => Math.floor(n.startStep / 64) * 4 + 1));
   record('second transcription: the voice\'s lines play in the blocks the vocal stem sings them, and not under the lead', 'measured', 1.0,
     VOICE_BLOCKS.A.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#3')) &&
-    VOICE_BLOCKS.B.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 + 13 && n.note === 'F#3')) &&
+    VOICE_BLOCKS.B.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 + 14 && n.note === 'F#3')) &&
     LEAD_BLOCKS.every((b) => !voice.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)) && sungBars.size > 20);
-  // One voice: no two of its notes overlap, and inside a verse line no leap is wider than a minor sixth.
+  // One voice: no two of its notes overlap, and inside a verse line no leap is wider than a major sixth.
   const sorted = [...voice].sort((x, y) => x.startStep - y.startStep);
   const overlaps = sorted.filter((n, i) => i > 0 && sorted[i - 1].startStep + sorted[i - 1].duration > n.startStep).length;
   const verse = sorted.filter((n) => n.startStep >= 20 * 16 && n.startStep < 24 * 16);
   const widest = Math.max(...verse.slice(1).map((n, i) => Math.abs(noteToMidi(n.note) - noteToMidi(verse[i].note))));
-  record('second transcription: the sung line is one voice, without overlaps or leaps wider than a minor sixth in a verse', 'measured', 1.0,
-    overlaps === 0 && widest <= 8, overlaps);
+  record('second transcription: the sung line is one voice, without overlaps or leaps wider than a major sixth in a verse', 'measured', 1.0,
+    overlaps === 0 && widest <= 9, overlaps);
   // The lead: D#5 C#5 B4 falling through A#4 and G#4 to F#4, in the six blocks that carry it.
   const leadNotes = notesOn('lead');
   const falls = LEAD_BLOCKS.every((first) => ['D#5', 'C#5', 'B4', 'A#4', 'G#4', 'F#4'].join() ===

@@ -285,9 +285,9 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
       unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
       cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
-      attack: 0.03, decay: 0.4, sustain: 0.85, release: 0.14,
-      filterAttack: 0.03, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.15,
-      glide: 55, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      attack: 0.03, decay: 0.4, sustain: 0.85, release: 0.22,
+      filterAttack: 0.03, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.25,
+      glide: 50, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
       chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.38, delaySend: 0.08, phaserSend: 0,
     },
         // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
@@ -593,16 +593,17 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   pad: {
     // The same Polymoog voice with the envelope opened out — the sound Numan
     // described as the reason he bought the instrument.
-// The Quiet Queen's low line in eighths and the chords of its full
-    // section: a saw struck and falling by about 5 dB within an eighth, as
-    // the stem's level does, with partials up to the sixth clearly present.
+// The Quiet Queen's low line and the chords of its full section: a saw
+    // with a struck front and a held body, partials up to the sixth present.
+    // A version that fell away within an eighth and was struck in eighths
+    // was, to the author, chopped up.
     'Queen Pad': {
       ...DEFAULT_PAD_PARAMS,
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 8,
       unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0.003,
       cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.15,
-      attack: 0.005, decay: 0.3, sustain: 0.5, release: 0.12,
-      filterAttack: 0.005, filterDecay: 0.25, filterSustain: 0.6, filterRelease: 0.12,
+      attack: 0.008, decay: 0.5, sustain: 0.75, release: 0.22,
+      filterAttack: 0.008, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.22,
       vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0,
       chorusMix: 0.8, drive: 0.04, pan: 0,
       reverbSend: 0.4, delaySend: 0.05, phaserSend: 0, flangerSend: 0,
@@ -768,9 +769,9 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
       unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
       cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
-      attack: 0.03, decay: 0.4, sustain: 0.85, release: 0.14,
-      filterAttack: 0.03, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.15,
-      glide: 55, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      attack: 0.03, decay: 0.4, sustain: 0.85, release: 0.22,
+      filterAttack: 0.03, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.25,
+      glide: 50, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
       chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.38, delaySend: 0.08, phaserSend: 0,
     },
     // Original, for the piano module. A struck and decaying tone rather than

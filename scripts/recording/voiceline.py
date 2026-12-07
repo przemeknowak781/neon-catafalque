@@ -1,7 +1,7 @@
 """A sung line as one voice: pitch from pYIN, re-struck syllables from Basic Pitch.
 
   python -I voiceline.py VOCALS.wav BPM PHASE F0_CACHE.npy MODEL_NOTES.npz BLOCK_BARS FIRST,FIRST,...
-        [--ts NAME] [--range LOW HIGH] [--fold] [--key PC,PC,...]
+        [--ts NAME] [--range LOW HIGH] [--fold] [--key PC,PC,...] [--legato]
 
 A transcription model alone leaves a voice ragged: it hears harmonics as
 notes an octave or a twelfth up, drops quiet syllables and gives two voices
@@ -13,6 +13,8 @@ phrase are sung through; and a held pitch is struck again only where the
 model, in at least half the blocks, hears a new note start. --fold brings
 a line doubled at the octave into the range; --key snaps to the key's tones
 (a slide between two of them is then not written as a chromatic note).
+--legato never strikes a held pitch again: for a synth line, or when the
+model's syllables make the rhythm worse, which they did.
 """
 import sys, os
 import numpy as np, librosa
@@ -98,7 +100,7 @@ notes = []; k = 0
 while k < L:
     if np.isnan(line[k]): k += 1; continue
     p = int(line[k]); j = k
-    while j + 1 < L and line[j + 1] == p and not (O[p, j + 1] >= 0.5 and j + 1 - k >= 2): j += 1
+    while j + 1 < L and line[j + 1] == p and ('--legato' in sys.argv or not (O[p, j + 1] >= 0.5 and j + 1 - k >= 2)): j += 1
     notes.append((k, p, j - k + 1)); k = j + 1
 # a one-sixteenth note joins the note after it when a step away (a scoop), else the one before
 merged = []

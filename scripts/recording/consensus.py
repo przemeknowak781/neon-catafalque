@@ -1,7 +1,7 @@
 """What a part plays in a repeated block, by vote over its repeats.
 
   python -I consensus.py NOTES.npz BLOCK_BARS FIRST,FIRST,... [SHARE]
-        [--range LOW_MIDI HIGH_MIDI] [--minus OTHER.npz] [--ghost] [--ts NAME]
+        [--range LOW_MIDI HIGH_MIDI] [--minus OTHER.npz] [--ghost] [--legato] [--ts NAME]
 
 --ts prints the notes as a TypeScript table, [step, pitch, length, velocity],
 for a songs/ file: the part is then the model's transcription, voted, and
@@ -37,6 +37,21 @@ if '--ghost' in sys.argv:
     # an octave over a kept note, and weaker: the model hearing a second harmonic
     up = np.zeros_like(keep); up[12:] = keep[:-12] & (R[12:] <= R[:-12])
     keep &= ~up
+if '--legato' in sys.argv:
+    # a model splits held notes and leaves holes in them: bridge holes of up to
+    # two sixteenths, never strike a held pitch again, drop what is still a single sixteenth
+    for p in range(128):
+        on = np.flatnonzero(keep[p])
+        for i in range(len(on) - 1):
+            if 1 < on[i + 1] - on[i] <= 3: keep[p, on[i]:on[i + 1]] = True; R[p, on[i]:on[i + 1]] = np.maximum(R[p, on[i]:on[i + 1]], share)
+        k = 0
+        while k < L:
+            if not keep[p, k]: k += 1; continue
+            j = k
+            while j + 1 < L and keep[p, j + 1]: j += 1
+            if j == k: keep[p, k] = False
+            k = j + 1
+    O[:] = 0
 ts = opt('--ts')
 rows = []
 for b in range(bars):

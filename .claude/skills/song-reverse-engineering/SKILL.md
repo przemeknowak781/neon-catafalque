@@ -172,13 +172,21 @@ python -I scripts/recording/consensus.py bp/stem_other.npz 4 1,5,49,53 0.5 --ran
   part reported without them has not been checked. Expect 60 to 85% in the
   blocks where a part plays; under 50% means wrong notes, a wrong octave or
   a wrong rhythm, and the `-v` listing shows which.
-- **A voice is not written from the model's notes.** They come out ragged:
-  harmonics as notes an octave up, missing syllables, jumps between the
-  octaves of a doubled line. Use `voiceline.py VOCALS.wav BPM PHASE
-  f0.npy bp/stem_vocals.npz 4 BLOCKS --key PCS [--fold --range LO HI]
-  [--ts NAME]`: pYIN gives the pitch, the model only says where a held pitch
-  is struck again. Check its summary line: no leaps over a fifth that the
-  singer does not sing, and no rests inside a phrase.
+- **Which tool writes which part.** A line of one voice at a time (a sung
+  line, a bass-register synth line, a lead) comes from a pitch tracker:
+  `voiceline.py STEM.wav BPM PHASE f0.npy bp/stem_X.npz 4 BLOCKS --key PCS
+  --legato [--range LO HI] [--fold]`, pYIN's median pitch per sixteenth,
+  voted over the blocks, held for as long as the pitch holds. Chords come
+  from the model: `consensus.py ... --legato`, which joins what the model
+  splits. The model's notes used as they come are chopped, and a voice
+  struck again at every syllable it hears is out of rhythm on a synth; both
+  were tried and both were rejected by the author.
+- **Octave and direction of a cadence come from the tracker, not the model.**
+  The model put one note of a falling line an octave up; the line then leapt
+  and had holes, and was heard as a pause. Print the tracker's cells for the
+  bar in several blocks and write what most of them agree on.
+- **Do not regenerate what has been accepted.** When the user says a part is
+  right, freeze its table. A new method is for the parts still wrong.
 - A synth standing for a voice needs a short release and little reverb, or
   its notes run into the gaps between syllables and precision falls.
 
