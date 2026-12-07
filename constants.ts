@@ -285,10 +285,10 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
       unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
       cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
-      attack: 0.025, decay: 0.4, sustain: 0.85, release: 0.25,
-      filterAttack: 0.025, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
-      glide: 40, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
-      chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
+      attack: 0.02, decay: 0.4, sustain: 0.85, release: 0.09,
+      filterAttack: 0.02, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.1,
+      glide: 30, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.38, delaySend: 0.08, phaserSend: 0,
     },
         // Polymoog 280A. A preset-based, fully polyphonic instrument: the patch is
     // a chorused string-voice, not a filter sweep, so the filter barely moves
@@ -768,10 +768,10 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 4, drift: 3,
       unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0.012,
       cutoff: 3200, resonance: 2.5, filterEnvAmount: 0.1, lowCut: 280,
-      attack: 0.025, decay: 0.4, sustain: 0.85, release: 0.25,
-      filterAttack: 0.025, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.3,
-      glide: 40, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
-      chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.5, delaySend: 0.1, phaserSend: 0,
+      attack: 0.02, decay: 0.4, sustain: 0.85, release: 0.09,
+      filterAttack: 0.02, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.1,
+      glide: 30, vibratoRate: 5.2, vibratoDepth: 14, vibratoDelay: 0.25, lfoToFilter: 0,
+      chorusMix: 0.5, drive: 0.05, pan: 0, reverbSend: 0.38, delaySend: 0.08, phaserSend: 0,
     },
     // Original, for the piano module. A struck and decaying tone rather than
     // a model of a piano: a triangle for the body and a quiet saw for the

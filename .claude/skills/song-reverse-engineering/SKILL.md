@@ -141,6 +141,40 @@ Limits to state in the report: a stem is an estimate; parts leak (a lead in
 octaves landed partly in the vocal stem); a bass stem is cut off above about
 500 Hz by the separation itself as much as by the instrument.
 
+## 2b. Notes come from a transcription model, not from your eye
+
+Do not write an upper part by reading a chart or a spectrogram. In the
+second worked example that produced, in turn: harmonics written as parallel
+fifths, a struck line written as held, sung syllables written as one long
+note, a lead a sixteenth late. Each was reported with matching levels and
+each was heard at once by the author. The procedure that ended it:
+
+```bash
+pip install --no-deps basic-pitch          # its pins break on new Pythons
+pip install onnxruntime pretty_midi resampy mir_eval
+python -I scripts/recording/notes.py STEMS/vocals.wav BPM PHASE bp/stem_vocals.npz   # and other, bass
+python -I scripts/recording/consensus.py bp/stem_other.npz 4 1,5,49,53   # what a repeated block plays
+python -I scripts/recording/consensus.py bp/stem_other.npz 4 1,5,49,53 0.5 --range 40 66 --ts SYNTH_INTRO >> songs/NAMENotes.ts
+```
+
+- Find the blocks that repeat (section 2a: stem levels, pYIN clustering) and
+  vote over them: a cell, one pitch on one sixteenth, is kept when half the
+  blocks have it. One block alone can be taken as transcribed, but say so.
+- Split one stem into tracks by pitch range (`--range`), drop what the bass
+  already plays (`--minus bp/stem_bass.npz`), and for a voice drop octaves
+  the model adds over a note (`--ghost`).
+- The song file imports the generated tables and only says which blocks
+  play which table and how loud. Do not tidy the tables by hand.
+- **The check that counts**: render each part alone, run `notes.py` on it
+  with the render's phase, and `notecmp.py bp/stem_X.npz bp/render_X.npz`.
+  It prints recall and precision of cells per block, and with `-v BARS`
+  both note lists side by side. Report these figures, not only levels. A
+  part reported without them has not been checked. Expect 60 to 85% in the
+  blocks where a part plays; under 50% means wrong notes, a wrong octave or
+  a wrong rhythm, and the `-v` listing shows which.
+- A synth standing for a voice needs a short release and little reverb, or
+  its notes run into the gaps between syllables and precision falls.
+
 ## 3. Parts that are not in the centre
 
 `chart.py ... side` reads left minus right, which cancels bass, kick and lead

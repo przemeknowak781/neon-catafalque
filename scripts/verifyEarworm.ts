@@ -24,7 +24,7 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
-import { COUNTER_BLOCKS, DRONE_BLOCKS, LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
+import { LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
 import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
@@ -1208,9 +1208,8 @@ for (const song of BUILT_IN_SONGS) {
   const padNotes = notesOn('pad');
   const synthUnder = [...VOICE_BLOCKS.A, ...VOICE_BLOCKS.B].filter((b) => b > 16 && b < 141)
     .filter((b) => padNotes.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)).length;
-  record('second transcription: no synth under the sung verses, the low line in eighths in the intro, chords from bar 141', 'measured', 1.0,
-    synthUnder === 0 && COUNTER_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#2' && n.duration === 2)) &&
-    DRONE_BLOCKS.every(([b]) => padNotes.some((n) => n.startStep === (b - 1) * 16 + 16 && n.note === 'F#4' && n.duration === 16)));
+  record('second transcription: no synth under the sung verses; it plays in the intro and from bar 141', 'measured', 1.0,
+    synthUnder === 0 && [1, 5, 49, 113, 141, 153, 179, 191].every((b) => padNotes.filter((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16).length > 8));
   const rootsOf = (b: number) => [...new Set(queenBass(b).map((x) => x[2]))].join(' ');
   const loop = (b: number) => [0, 1, 2, 3].map((k) => rootsOf(b + k)).join(' | ');
   record('second transcription: the loop is G#m, B, F#, E-D#, and starts again at bar 179', 'measured', 1.0,
@@ -1229,12 +1228,12 @@ for (const song of BUILT_IN_SONGS) {
     VOICE_BLOCKS.A.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 && n.note === 'G#3')) &&
     VOICE_BLOCKS.B.every((b) => voice.some((n) => n.startStep === (b - 1) * 16 + 14 && n.note === 'F#3')) &&
     LEAD_BLOCKS.every((b) => !voice.some((n) => n.startStep >= (b - 1) * 16 && n.startStep < (b + 3) * 16)) && sungBars.size > 20);
-  // The lead: D#5 C#5 B4 falling to A#4 and F#4, in the six blocks that carry it.
+  // The lead: D#5 C#5 B4 falling through A#4 and G#4 to F#4, in the six blocks that carry it.
   const leadNotes = notesOn('lead');
-  const falls = LEAD_BLOCKS.every((first) => ['D#5', 'C#5', 'B4', 'A#4', 'F#4'].join() ===
+  const falls = LEAD_BLOCKS.every((first) => ['D#5', 'C#5', 'B4', 'A#4', 'G#4', 'F#4'].join() ===
     leadNotes.filter((n) => n.startStep >= (first - 1) * 16 && n.startStep < (first + 1) * 16 && noteToMidi(n.note) < 76)
-      .sort((x, y) => x.startStep - y.startStep).map((n) => n.note).join());
-  record('second transcription: the lead falls D# C# B A# F# in its six blocks', 'measured', 1.0, falls);
+      .sort((x, y) => x.startStep - y.startStep).map((n) => n.note).filter((x, i, xs) => x !== xs[i - 1]).join());
+  record('second transcription: the lead falls D# C# B A# G# F# in its six blocks', 'measured', 1.0, falls);
 }
 
 // --- live harmony ------------------------------------------------------------

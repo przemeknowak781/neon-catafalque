@@ -405,9 +405,9 @@ it was not composed to them.
 
 **The Quiet Queen** is the second transcription, also Copperboots', and the
 first made by following `.claude/skills/song-reverse-engineering` from its
-first step. It took five versions; the third was the first written from
-separated stems, the fourth put the rhythm right, and the fifth the low
-synth line, which had been written as its own harmonics.
+first step. It took six versions; the third was the first written from
+separated stems, the fourth put the rhythm right, the fifth the low synth
+line, and the sixth is generated from a transcription model's notes.
 
 It is 196 bars at 136.00 BPM on a single four-bar loop in G-sharp minor (G♯m,
 B, F♯, then E for six sixteenths and D♯ for ten; thirteen times the fourth
@@ -480,6 +480,35 @@ And the whole mix:
 | band balance, 0–120 / –500 / –2k / –6k / –20k Hz | 43 / 27 / 17 / 7 / 6% | 42 / 30 / 17 / 6 / 5% |
 | side energy | 12.6% | 9.4% |
 | integrated loudness, true peak | −14.9 LUFS, −3.7 dBTP | −15.0 LUFS, −2.0 dBTP |
+
+**The sixth version is not read by eye at all.** After five versions the
+author still heard wrong notes, and every one of them had been reported with
+matching levels. Two things were missing: a measure of the notes themselves,
+and a way to get them that did not depend on reading a spectrogram. Basic
+Pitch (Bittner et al., "A Lightweight Instrument-Agnostic Model for
+Polyphonic Note Transcription and Multipitch Estimation", ICASSP 2022) now
+transcribes each stem to notes (`scripts/recording/notes.py`); a vote over
+the blocks that repeat keeps a note when at least half of them have it and
+writes the tables in `songs/quietQueenNotes.ts` (`consensus.py --ts`); and
+the rendered parts are transcribed by the same model and compared with the
+stems cell by cell, a cell being one pitch on one sixteenth (`notecmp.py`).
+What the model mishears, it mishears on both sides.
+
+| stem against rendered part | version 5, by eye | version 6, generated |
+|---|---|---|
+| voice: stem's cells the render has / render's cells the stem has | 55% / 37% | 61% / 48% |
+| lead and synths: the same | 28% / 39% | 45% / 61% |
+| lead and synths, in the blocks where they play | 33–53% / 25–82% | 56–86% / 59–83% |
+| bass | 89% / 59% | unchanged |
+
+What it changed: the sung lines are syllables on sixteenths 0, 2, 6, 10 and
+14 with gaps between, where one long note per pitch had been written; the
+lead has a G♯4 it lacked and three notes a sixteenth or two earlier; under
+the lead and in the full section the synth pulses chords (G♯m, B, F♯, B over
+D♯) an octave lower than written; the intro line is in octaves; the high
+voice of bars 129–136 and a second voice in the ending are there at all.
+The figures are still far from 100%: part of that is the model (it hears
+harmonics as notes and splits held notes), part is real.
 
 What is still not the song, and no figure above says otherwise:
 
@@ -669,6 +698,7 @@ songs/
   summer.ts             the second
   faceMyFace.ts         Copperboots' "Face My Face", transcribed bar by bar from its recording
   quietQueen.ts         "The Quiet Queen", the second transcription, made by following the skill
+  quietQueenNotes.ts    its upper parts, generated from Basic Pitch's transcription of the stems
   arrangement.ts        song forms
   harmonyPresets.ts     progressions and voice-leading styles
 scripts/

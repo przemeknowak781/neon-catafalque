@@ -1,6 +1,10 @@
 import type { NoteEvent, SequencerStep, TapeAutomation, Track, TrackType } from "../types";
 import { MIX_LEVELS } from "../constants";
 import { STEPS_PER_BAR, bar, builder, midiOf } from "./score";
+import {
+  LEAD_ALONE, LEAD_LINE, SYNTH_FULL, SYNTH_INTRO, SYNTH_RETURN, SYNTH_UNDER_LEAD,
+  VOICE_A, VOICE_B, VOICE_END_1, VOICE_END_2, VOICE_END_3, VOICE_HIGH,
+} from "./quietQueenNotes";
 
 /**
  * THE QUIET QUEEN — Copperboots' song, transcribed from its recording.
@@ -69,136 +73,67 @@ function bassOf(b: number): readonly (readonly [number, number, Root])[] {
 }
 
 /**
- * The synth under the intro and the bars without a voice, from the 'other'
- * stem: one low line struck in eighths, G#2 for a bar, D#3 with a turn
- * through E3 down to C#3, C#3 for a bar, then A#2 G#2 F#3 A#2.
- *
- * The third version wrote it an octave up, held, with a fifth over every
- * note and an F natural over A#. Those were its harmonics: over G#2 the stem
- * has G#3, D#4, G#4, C5 (14 cents flat, a fifth harmonic), D#5; over A#2 it
- * has F4, A#4, D5, F5. And the stem's level dips before every eighth: it is
- * struck, not held. The author heard both: a wrong key and wrong plucks.
- * [step within the four bars, length, pitches].
+ * The upper parts are in quietQueenNotes.ts, as Basic Pitch (Bittner et al.,
+ * ICASSP 2022) transcribed them from the separated stems and a vote over the
+ * repeating blocks kept them. Four versions were written by reading
+ * spectrograms of the stems by eye: each time the author heard wrong notes
+ * that the level and balance figures did not show (harmonics written as
+ * fifths, a held line that is struck, sung syllables written as one long
+ * note). Here nothing is read by eye: the tables are generated, and the
+ * render is transcribed by the same model and compared with the stems note
+ * by note (scripts/recording/notecmp.py).
  */
-const eighths = (from: number, to: number, pitch: string) =>
-  Array.from({ length: (to - from) / 2 }, (_, i) => [from + 2 * i, 2, [pitch]] as const);
-const COUNTER: readonly (readonly [number, number, readonly string[]])[] = [
-  ...eighths(0, 16, 'G#2'),
-  ...eighths(16, 26, 'D#3'), ...eighths(26, 28, 'E3'), ...eighths(28, 30, 'D#3'), ...eighths(30, 42, 'C#3'),
-  ...eighths(42, 44, 'D#3'), ...eighths(44, 48, 'C#3'),
-  ...eighths(48, 52, 'A#2'), ...eighths(52, 56, 'G#2'), ...eighths(56, 60, 'F#3'), ...eighths(60, 64, 'A#2'),
-];
-/** First bars (1-based) of the blocks that play it, and how loud: quieter under the first verse. */
-export const COUNTER_BLOCKS: readonly (readonly [number, number])[] = [
-  [1, 1], [5, 1], [9, 0.6], [13, 0.6], [17, 0.8], [37, 0.8], [49, 1], [53, 1], [57, 0.8], [77, 0.8], [89, 0.8], [109, 0.8], [113, 1], [117, 1],
-];
-/**
- * The chords of the full section and the ending, from the same stem's
- * partials: G#m, B with its fifth on top, F#, E, and then B over the bass's
- * D# (so the chord on D# is B major in first inversion, which the mix alone
- * never showed). The loudest tone of each is listed first.
- */
-const DRONE: readonly (readonly [number, number, readonly string[]])[] = [
-  [0, 16, ['G#3', 'G#4', 'B4']], [16, 16, ['F#4', 'B3', 'D#4']], [32, 16, ['F#3', 'F#4', 'C#4']],
-  [48, 6, ['E4', 'E3', 'B3', 'G#4']], [54, 10, ['F#4', 'B3', 'D#4']],
-];
-export const DRONE_BLOCKS: readonly (readonly [number, number])[] = [
-  [141, 0.95], [145, 0.95], [149, 0.95], [153, 0.95], [179, 1], [183, 0.95], [187, 0.95], [191, 0.95],
-];
-/** The chord the return lands on in bar 179, over the drone. */
-const RETURN_CHORD = ['D#4', 'B4', 'D#5'] as const;
 
+/** First bars (1-based) of the blocks each table plays in, with a level. */
+export const SYNTH_BLOCKS: readonly (readonly [readonly (readonly [number, string, number, number])[], readonly (readonly [number, number])[]])[] = [
+  // The low line in octaves: the intro, quieter under the first verse, and where the voice rests.
+  [SYNTH_INTRO, [[1, 1], [5, 1], [9, 0.6], [13, 0.6], [49, 1], [53, 1], [113, 1], [117, 1]]],
+  [SYNTH_UNDER_LEAD, [[17, 1], [37, 1], [57, 1], [77, 1], [89, 1], [109, 1]]],
+  [SYNTH_FULL, [[141, 1], [145, 1], [149, 1], [153, 1]]],
+  [SYNTH_RETURN, [[179, 1], [183, 1], [187, 1], [191, 1]]],
+];
 const hasKit = (b: number) => { const n = b + 1; return n <= 120 || (n >= 141 && n <= 160) || (n >= 179 && n <= 194); };
 
-/**
- * The voice's lines, from the vocal stem (Demucs, htdemucs) tracked with
- * pYIN and read as the median pitch per sixteenth: [step within the four
- * bars, pitch, length]. They are played on a synth, without the slides
- * between notes and without the words; a synth is not the singer.
- *
- * A is the line sung alone in bars 165-172. B is the other verse line. Each
- * four-bar block of the vocal stem was matched against both: the blocks
- * listed agree with their line on 69% to 97% of its sixteenths.
- */
-const VOICE_A: readonly (readonly [number, string, number])[] = [
-  [0, 'G#3', 6], [6, 'A#3', 4], [10, 'B3', 4], [14, 'C#4', 1], [15, 'D#4', 11], [26, 'B3', 3], [29, 'A#3', 5],
-  [34, 'G#3', 4], [38, 'A#3', 4], [42, 'G#3', 3], [46, 'D#4', 1], [47, 'E4', 3], [50, 'D#4', 10], [62, 'F#3', 1], [63, 'G#3', 1],
-];
-const VOICE_B: readonly (readonly [number, string, number])[] = [
-  [0, 'G#3', 5], [5, 'A#3', 5], [10, 'B3', 3], [13, 'G#3', 1], [14, 'F#3', 13], [27, 'D#4', 1], [28, 'E4', 1], [29, 'D#4', 1],
-  [30, 'C#4', 5], [35, 'D#4', 2], [37, 'C#4', 3], [40, 'B3', 6], [46, 'C#4', 5], [51, 'D#4', 2], [53, 'C#4', 3], [56, 'B3', 6],
-];
-/** The ending's line, two bars long: less regular in the stem than A and B, and written from four statements of it. */
-const VOICE_C: readonly (readonly [number, string, number])[] = [
-  [4, 'C#4', 6], [10, 'B3', 3], [13, 'A#3', 4], [17, 'G#3', 3], [20, 'F#3', 5],
-];
 /** First bars (1-based) of the four-bar blocks that sing each line. */
 export const VOICE_BLOCKS = {
   A: [21, 25, 41, 61, 65, 81, 93, 97, 121, 125, 141, 145, 165, 169],
   B: [9, 13, 29, 33, 45, 69, 73, 85, 101, 105, 149, 153, 157, 161],
-  C: [183, 185, 187, 189],
 } as const;
-export const QUEEN_VOICE = { A: VOICE_A, B: VOICE_B, C: VOICE_C };
-
-/**
- * The lead synth: a falling line, D#5 C#5 B4 down to A#4 and F#4, two bars
- * and then the same two with a G# passed through, doubled an octave up.
- * It is wide, so it was read from the side channel, as the difference
- * between the four-bar blocks that have it and the blocks that do not.
- * The first transcription missed it altogether and took its width for a
- * louder pad; the song's author said the lead was wrong, and it was absent.
- * [step within the four bars, pitch, length].
- */
-const LEAD_LINE: readonly (readonly [number, string, number])[] = [
-  [4, 'D#5', 4], [8, 'C#5', 6], [14, 'B4', 2], [16, 'A#4', 6], [22, 'F#4', 10],
-  [37, 'D#5', 3], [40, 'C#5', 6], [46, 'B4', 2], [48, 'A#4', 4], [52, 'G#4', 3], [55, 'F#4', 9],
-];
-/**
- * First bars (1-based) of the blocks that carry it. In these six the line
- * stands 4.2 to 4.8 times over what is around it. In bars 137-140 the
- * 'other' stem has it alone, an octave higher.
- */
 export const LEAD_BLOCKS = [17, 37, 57, 77, 89, 109];
 
 function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
   const lead = builder('lead'), voice = builder('pluck'), pad = builder('pad'), bass = builder('bass');
-  for (const first of LEAD_BLOCKS) {
-    for (const [step, pitch, length] of LEAD_LINE) {
-      lead.add(bar(first - 1) + step, pitch, length, 0.7);
-      lead.add(bar(first - 1) + step, midiOf(pitch) + 12, length, 0.45);
+  const put = (to: ReturnType<typeof builder>, table: readonly (readonly [number, string, number, number])[], first: number, level = 1) => {
+    for (const [step, pitch, length, velocity] of table) {
+      if (bar(first - 1) + step + length <= QUEEN_STEPS) to.add(bar(first - 1) + step, pitch, length, Math.min(1, velocity * level));
     }
-  }
-  for (let b = 0; b < BARS; b++) {
-    const at = bar(b);
-    const line = bassOf(b);
-    // The bass stem grows through the song: 3 dB under its final level
-    // for the first twenty bars, 1.5 under until bar 68.
-    const grow = b < 20 ? 0.72 : b < 68 ? 0.85 : 1;
-    for (const [step, length, root] of line) bass.add(at + step, BASS_PITCH[root], length, (step === 0 ? 0.95 : 0.86) * grow);
-  }
-  for (const [blocks, line] of [[COUNTER_BLOCKS, COUNTER], [DRONE_BLOCKS, DRONE]] as const) {
-    for (const [first, level] of blocks) {
-      for (const [step, length, pitches] of line) {
-        pitches.forEach((pitch, i) => pad.add(bar(first - 1) + step, pitch, length, (i === 0 ? 0.85 : 0.6) * level));
-      }
-    }
-  }
-  for (const pitch of RETURN_CHORD) pad.add(bar(178), pitch, 16, 0.6);
+  };
+  for (const first of LEAD_BLOCKS) put(lead, LEAD_LINE, first, 0.8);
   // Bars 137-140: the lead alone, an octave up, before the full section.
-  for (const [step, pitch, length] of LEAD_LINE) lead.add(bar(136) + step, midiOf(pitch) + 12, length, 0.8);
+  put(lead, LEAD_ALONE, 137, 0.85);
   // Bar 178, the way back in: four falling eighths in octaves on the last
   // two beats, alone in the 'other' stem after a silent bar.
   for (const [step, pitch] of [[8, 'B4'], [10, 'A#4'], [12, 'G#4'], [14, 'F#4']] as const) {
     lead.add(bar(177) + step, pitch, 2, 0.85);
     lead.add(bar(177) + step, midiOf(pitch) + 12, 2, 0.6);
   }
-  for (const [name, line] of [['A', VOICE_A], ['B', VOICE_B], ['C', VOICE_C]] as const) {
+  for (let b = 0; b < BARS; b++) {
+    // The bass stem grows through the song: 3 dB under its final level
+    // for the first twenty bars, 1.5 under until bar 68.
+    const grow = b < 20 ? 0.72 : b < 68 ? 0.85 : 1;
+    for (const [step, length, root] of bassOf(b)) bass.add(bar(b) + step, BASS_PITCH[root], length, (step === 0 ? 0.95 : 0.86) * grow);
+  }
+  for (const [table, blocks] of SYNTH_BLOCKS) for (const [first, level] of blocks) put(pad, table, first, level);
+  for (const [name, table] of [['A', VOICE_A], ['B', VOICE_B]] as const) {
     for (const first of VOICE_BLOCKS[name]) {
       // The vocal stem's level: 5 dB from the first verse to the last section.
-      const sung = name === 'C' ? 1 : first < 21 ? 0.5 : first < 61 ? 0.62 : first < 121 ? 0.7 : first >= 165 ? 0.55 : 0.85;
-      for (const [step, pitch, length] of line) voice.add(bar(first - 1) + step, pitch, length, sung);
+      const sung = first < 21 ? 0.55 : first < 61 ? 0.7 : first < 121 ? 0.8 : first >= 165 ? 0.62 : 0.95;
+      put(voice, table, first, sung);
     }
   }
+  // The high voice of bars 129-136 and the ending's three blocks, each as transcribed once.
+  put(voice, VOICE_HIGH, 129, 0.8);
+  put(voice, VOICE_END_1, 183); put(voice, VOICE_END_2, 187); put(voice, VOICE_END_3, 191);
   return { lead: lead.notes, pluck: voice.notes, pad: pad.notes, bass: bass.notes };
 }
 
@@ -231,7 +166,7 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
 
 /** Track levels, set against the recording: see the README for both sides. */
 const QUEEN_LEVELS: Record<TrackType, number> = {
-  lead: 0.17, pluck: 0.4, pad: 0.125, bass: 0.58,
+  lead: 0.2, pluck: 0.36, pad: 0.11, bass: 0.58,
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.33, kick: 0.095,
 };
 
