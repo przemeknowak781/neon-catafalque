@@ -94,6 +94,15 @@ export interface InstrumentParams {
   velocityToFilter?: number;
   /** Highpass on the voice, in Hz, to keep a part out of the band another part owns. Absent means none. */
   lowCut?: number;
+  /**
+   * A fixed peak in the voice's spectrum, after the filter: its centre in
+   * Hz, its height in dB and its Q. It does not follow the note, so it is a
+   * formant, the body of an instrument or a resonant band left standing
+   * while the lowpass above it is open. Absent, or a gain of 0, means none.
+   */
+  formantFreq?: number;
+  formantGain?: number;
+  formantQ?: number;
 }
 
 export interface GlobalFXParams {
@@ -237,6 +246,13 @@ export interface TapeAutomation {
    * thing, a setting a song changes while it plays.
    */
   cutoff?: Partial<Record<string, number>>;
+  /**
+   * A bed of noise in the mix itself, 0-1, from this step on: the hiss a
+   * section is produced with, as an instrument rather than as tape. It is
+   * white noise above 2 kHz, falling away gently above 10, wide, and it does
+   * not pass through the tape stage, so a song can use it with the tape off.
+   */
+  noise?: number;
 }
 
 export interface NoteEvent {

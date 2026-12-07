@@ -361,6 +361,14 @@ export class AudioEngine {
     this.delayDampR.type = 'lowpass';
     this.delayDamp.frequency.value = 2600;
     this.delayDampR.frequency.value = 2600;
+    // No peak at the cutoff. A lowpass's Q is in dB, and the default of 1
+    // lifts the band just under the cutoff by 2 dB: inside a feedback loop
+    // that is a gain of 1.25 on every pass, so any feedback above 0.64 (0.80
+    // a tap) grew without end as a tone at the damping frequency, well
+    // inside the 0.85 this control allows. Found by rendering a song with
+    // 0.65: by its end the echo was 18 dB over the part feeding it.
+    this.delayDamp.Q.value = -3.01;
+    this.delayDampR.Q.value = -3.01;
     this.delayPanL = this.ctx.createStereoPanner();
     this.delayPanR = this.ctx.createStereoPanner();
     this.delayPanL.pan.value = 0;
@@ -594,6 +602,57 @@ export class AudioEngine {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   }
 
+  /** Level of the song's own noise bed, 0-1: see TapeAutomation.noise. */
+  private noiseBed = 0;
+
+  /**
+   * One stretch of the noise bed. Scheduled a quarter of a bar at a time,
+   * each stretch crossfading into the next with equal power, so a level
+   * that changes between stretches changes within a few hundredths of a
+   * second and a level that holds is seamless.
+   */
+  scheduleNoiseBed(time: number, seconds: number) {
+    if (this.noiseBed <= 0.0001 || seconds <= 0) return;
+    const fade = Math.min(0.04, seconds / 4);
+    const level = this.noiseBed * 0.05;
+    const start = Math.max(this.ctx.currentTime, time - fade / 2);
+    const fadeInEnd = time + fade / 2;
+    const fadeOutStart = time + seconds - fade / 2;
+    const end = time + seconds + fade / 2;
+    if (fadeInEnd <= start || fadeOutStart <= fadeInEnd) return;
+    const points = 24;
+    const rise = new Float32Array(points);
+    const fall = new Float32Array(points);
+    for (let i = 0; i < points; i++) {
+      const x = (i / (points - 1)) * (Math.PI / 2);
+      rise[i] = Math.sin(x) * level;
+      fall[i] = Math.cos(x) * level;
+    }
+    for (const side of [-0.8, 0.8]) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      src.loop = true;
+      const highpass = this.ctx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.value = 2000;
+      highpass.Q.value = 0.5;
+      const lowpass = this.ctx.createBiquadFilter();
+      lowpass.type = 'lowpass';
+      lowpass.frequency.value = 10000;
+      lowpass.Q.value = 0.5;
+      const gain = this.ctx.createGain();
+      gain.gain.value = 0;
+      gain.gain.setValueCurveAtTime(rise, start, fadeInEnd - start);
+      gain.gain.setValueCurveAtTime(fall, fadeOutStart, end - fadeOutStart);
+      const pan = this.ctx.createStereoPanner();
+      pan.pan.value = side;
+      src.connect(highpass); highpass.connect(lowpass); lowpass.connect(gain); gain.connect(pan); pan.connect(this.dryGain);
+      src.start(start, this.tapeRandom() * this.noiseBuffer.duration);
+      src.stop(end + 0.01);
+      this.detachWhenDone(src, [pan]);
+    }
+  }
+
   /**
    * Glide the tape towards new settings from `time` onward. This is how a
    * song moves the tape between sections; the controls still set where it
@@ -615,6 +674,7 @@ export class AudioEngine {
       this.tapeTone.frequency.setTargetAtTime(this.tapeToneFor(event.tone), at, glide);
     }
     if (event.hiss !== undefined) this.tapeHiss = Math.max(0, Math.min(1, event.hiss));
+    if (event.noise !== undefined) this.noiseBed = Math.max(0, Math.min(1, event.noise));
     if (event.cutoff) {
       for (const [part, scale] of Object.entries(event.cutoff)) {
         if (scale !== undefined) this.cutoffScale[part] = Math.max(0.05, Math.min(8, scale));
@@ -697,6 +757,7 @@ export class AudioEngine {
     [this.wowDepth.gain, this.driftDepth.gain, this.flutterDepth.gain, this.tapeTone.frequency]
       .forEach(hold);
     this.cutoffScale = {};
+    this.noiseBed = 0;
     if (this.lastFX) this.updateGlobalFX(this.lastFX);
   }
 
@@ -1381,7 +1442,16 @@ export class AudioEngine {
     } else {
       filterA.connect(filterB);
     }
-    const filter = filterB;
+    let filter: AudioNode = filterB;
+    if (params.formantFreq && params.formantGain) {
+      const formant = this.ctx.createBiquadFilter();
+      formant.type = 'peaking';
+      formant.frequency.value = Math.max(60, Math.min(12000, params.formantFreq));
+      formant.gain.value = Math.max(-24, Math.min(24, params.formantGain));
+      formant.Q.value = Math.max(0.2, Math.min(12, params.formantQ ?? 1));
+      filterB.connect(formant);
+      filter = formant;
+    }
 
     const vca = this.ctx.createGain();
     const instrumentMultiplier = 0.5;

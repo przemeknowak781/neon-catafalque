@@ -262,17 +262,23 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       filterDrive: 0.12, lowCut: 380,
     },
 // The Quiet Queen's lead, from the 'other' stem where it plays alone
-    // (bars 137-140): 20 dB less above 2 kHz than between 500 and 2000 Hz,
-    // so close to a triangle; wide, so chorused.
+    // (bars 137-140). The octave above its fundamental holds 12 to 17 dB
+    // less than the fundamental's and the next 23 to 27 less: a second
+    // partial is there, which a triangle does not have, so a sine with a
+    // saw under it and the filter a little over an octave above the notes.
+    // One note's band is still 10 dB under its peak a bar later, first in
+    // one channel and then in the other: a long echo that crosses over and
+    // a long reverb, so the sends are high. Velocity leaves the filter
+    // alone, so every block has one sound.
     'Queen Lead': {
       ...DEFAULT_LEAD_PARAMS,
-      osc1Wave: 'triangle', osc2Wave: 'triangle', detune: 8, drift: 3,
-      unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0.002,
-      cutoff: 2200, resonance: 0.8, filterEnvAmount: 0.05,
-      attack: 0.01, decay: 0.3, sustain: 0.85, release: 0.3,
+      osc1Wave: 'sine', osc2Wave: 'sawtooth', detune: 8, drift: 3,
+      unison: 2, unisonDetune: 18, subLevel: 0, noiseLevel: 0,
+      cutoff: 2300, resonance: 0.7, filterEnvAmount: 0, velocityToFilter: 0,
+      attack: 0.01, decay: 0.2, sustain: 0.6, release: 0.3,
       filterAttack: 0.01, filterDecay: 0.3, filterSustain: 0.8, filterRelease: 0.3,
       glide: 0, vibratoRate: 0, vibratoDepth: 0, vibratoDelay: 0, lfoToFilter: 0,
-      chorusMix: 0.85, drive: 0.03, pan: 0, reverbSend: 0.45, delaySend: 0.3, phaserSend: 0,
+      chorusMix: 1, drive: 0.03, pan: 0, reverbSend: 1, delaySend: 0.9, phaserSend: 0,
       polyphony: 6, lowCut: 300,
     },
     // The Quiet Queen. A synth standing where a low voice sings alone: a
@@ -488,21 +494,23 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
       chorusMix: 0, drive: 0.15, pan: 0, reverbSend: 0, delaySend: 0,
     },
-// The Quiet Queen. The recording's bass has no sub-octave, and its
-    // spectral peaks are a fundamental and a second harmonic at 0.3 to 0.65
-    // of it with little above: a saw's first two partials (a saw's second
-    // is 0.5) under a filter at about 500 Hz. Leaner than the other song's
-    // bass, the sub oscillator almost off.
+// The Quiet Queen. In the bass stem a held note is its fundamental, a
+    // second partial 8 to 13 dB under it, a third 26 to 38 under and nothing
+    // an octave below: nearly a sine. So a sine with a saw beside it for
+    // the second partial, the filter just above that partial, and no sub.
+    // The filter envelope is off: its amount is added to the cutoff in Hz
+    // (12 kHz at 1), so the 0.06 this patch had was a filter standing at
+    // 630 Hz and not at 340, and the render's bass had every partial of a
+    // saw, 25 dB over the recording's in the octave above 350 Hz.
     'Queen Bass': {
       ...DEFAULT_BASS_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 5, drift: 1,
-      unison: 1, unisonDetune: 0, subLevel: 0.15, noiseLevel: 0,
-      // The bass stem is 36 dB down above 500 Hz: a lower filter and little drive.
-      cutoff: 340, resonance: 1, filterEnvAmount: 0.06,
+      osc1Wave: 'sine', osc2Wave: 'sawtooth', detune: 3, drift: 1,
+      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0,
+      cutoff: 240, resonance: 2.2, filterEnvAmount: 0,
       attack: 0.004, decay: 0.3, sustain: 0.9, release: 0.06,
       filterAttack: 0.004, filterDecay: 0.15, filterSustain: 0.4, filterRelease: 0.06,
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
-      chorusMix: 0, drive: 0.05, pan: 0, reverbSend: 0, delaySend: 0,
+      chorusMix: 0, drive: 0, pan: 0, reverbSend: 0, delaySend: 0,
     },
         'Source Bass': {
       ...DEFAULT_BASS_PARAMS,
@@ -593,16 +601,20 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
   pad: {
     // The same Polymoog voice with the envelope opened out — the sound Numan
     // described as the reason he bought the instrument.
-// The Quiet Queen's low line and the chords of its full section: a saw
-    // with a struck front and a held body, partials up to the sixth present.
-    // A version that fell away within an eighth and was struck in eighths
-    // was, to the author, chopped up.
+// The Quiet Queen's low line and the chords of its full section. A saw,
+    // held, with a band standing out between 0.9 and 1.2 kHz whatever the
+    // note: the partials that fall there are 8 to 10 dB over a saw's, and
+    // above them the stem falls about 9 dB an octave, which no setting of a
+    // 24 dB lowpass gives. So the lowpass is open and a formant does the
+    // work. A version that fell away within an eighth and was struck in
+    // eighths was, to the author, chopped up.
     'Queen Pad': {
       ...DEFAULT_PAD_PARAMS,
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 8,
       unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0.003,
-      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.15,
-      attack: 0.008, decay: 0.5, sustain: 0.75, release: 0.22,
+      cutoff: 5000, resonance: 0.7, filterEnvAmount: 0,
+      formantFreq: 1200, formantGain: 11, formantQ: 0.8,
+      attack: 0.012, decay: 0.5, sustain: 0.8, release: 0.22,
       filterAttack: 0.008, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.22,
       vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0,
       chorusMix: 0.8, drive: 0.04, pan: 0,
@@ -992,11 +1004,11 @@ export const SONG_PRESETS: readonly SongPreset[] = [
   },
   {
     name: 'The Quiet Queen',
-    note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a dark line in fifths, a near-triangle lead, a dark kit without a hat, and a synth standing where the voice sings. Voiced against the separated stems. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
+    note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its separated stems show: a bass that is nearly a sine, a low synth with a band standing out near 1 kHz, a soft lead in a long crossing echo, a dark kit without a hat, and a synth standing where the voice sings. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
     lead: 'Queen Lead', bass: 'Queen Bass', pad: 'Queen Pad', pluck: 'Queen Voice',
     fx: {
-      reverbMix: 0.45, reverbSize: 2.6, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 250,
-      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.3, delayMix: 0.6, delayDamp: 2400, delayPingPong: true,
+      reverbMix: 0.45, reverbSize: 4, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 320,
+      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.65, delayMix: 0.9, delayDamp: 3000, delayPingPong: true,
       chorusMix: 1, phaserMix: 0, flangerMix: 0,
       sidechain: 0.15, sidechainRelease: 0.1,
       width: 1.0, lowShelf: 0, lowMid: 0, presence: 0, airShelf: 1, glue: 0.4, masterDrive: 0.2,

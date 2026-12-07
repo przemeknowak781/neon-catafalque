@@ -24,7 +24,7 @@ import { TARGETS, analyzeExpectation, degreeToMidi, mod, scoreMotif } from '../s
 import { BUILT_IN_SONGS } from '../songs';
 import { ANEMOIA_HOOK, anemoiaHarmony, midiOf } from '../songs/anemoia';
 import { LEAD_CHORUS, LEAD_HOOK, THEME } from '../songs/summer';
-import { LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
+import { LEAD_BLOCKS, QUEEN_BPM, QUEEN_STEPS, QUEEN_TAPE, VOICE_BLOCKS, buildQueenTracks, queenBass } from '../songs/quietQueen';
 import { FACE_BPM, FACE_FORM, FACE_STEPS, buildFaceTracks, faceHarmony } from '../songs/faceMyFace';
 import {
   ARRANGEMENT_PRESETS, SONG_STEPS, arrangementByName, layersFor, sectionAtBar,
@@ -1245,6 +1245,25 @@ for (const song of BUILT_IN_SONGS) {
     leadNotes.filter((n) => n.startStep >= (first - 1) * 16 && n.startStep < (first + 1) * 16 && noteToMidi(n.note) < 76)
       .sort((x, y) => x.startStep - y.startStep).map((n) => n.note).filter((x, i, xs) => x !== xs[i - 1]).join());
   record('second transcription: the lead falls D# C# B A# G# F# in its six blocks', 'measured', 1.0, falls);
+  // The voice's line is written and muted, at its author's request, while the synths are voiced.
+  const voiceTrack = tracks.find((t) => t.id === 'pluck');
+  record('second transcription: the voice\'s line is kept and muted, and nothing else is', 'measured', 1.0,
+    !!voiceTrack && voiceTrack.isMuted === true && (voiceTrack.notes ?? []).length > 200 && voiceTrack.volume > 0 &&
+    tracks.filter((t) => t.isMuted).length === 1);
+  // The noise bed is in the lead sections, the full section and the return, and nowhere under a verse.
+  const noiseAt = (barNumber: number) => [...QUEEN_TAPE].filter((e) => e.noise !== undefined && e.step <= (barNumber - 1) * 16)
+    .sort((x, y) => x.step - y.step).pop()?.noise ?? 0;
+  const noisy = [...LEAD_BLOCKS.flatMap((b) => [b, b + 3]), 179, 182].every((b) => noiseAt(b) > 0.3);
+  const quiet = [1, 8, 9, 16, 22, 36, 48, 56, 120, 137, 140, 157, 172, 191, 196].every((b) => noiseAt(b) === 0);
+  record('second transcription: a bed of noise under the lead, a lower one in the full section, none under a verse', 'measured', 1.0,
+    noisy && quiet && noiseAt(141) > 0 && noiseAt(141) < noiseAt(17) && noiseAt(186) === noiseAt(141), noiseAt(17));
+  // Filter moves name parts the song has, and the low synth is darkest where the song comes back in.
+  const moves = QUEEN_TAPE.filter((e) => e.cutoff);
+  const padAt = (barNumber: number) => [...moves].filter((e) => e.cutoff?.pad !== undefined && e.step <= (barNumber - 1) * 16)
+    .sort((x, y) => x.step - y.step).pop()?.cutoff?.pad ?? 1;
+  record('second transcription: the low synth\'s filter closes under the first verse and opens over the return', 'measured', 1.0,
+    moves.every((e) => Object.keys(e.cutoff ?? {}).every((part) => tracks.some((t) => t.id === part))) &&
+    padAt(1) === 1 && padAt(10) < 0.5 && padAt(17) === 1 && padAt(179) < padAt(183) && padAt(183) < padAt(187) && padAt(187) < padAt(192));
 }
 
 // --- live harmony ------------------------------------------------------------

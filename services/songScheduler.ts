@@ -29,6 +29,7 @@ export function scheduleStep(
     }
   }
   if (stepNumber % 16 === 0) engine.scheduleTapeHiss(time, secondsPerStep * 16);
+  if (stepNumber % 4 === 0) engine.scheduleNoiseBed(time, secondsPerStep * 4);
 
   const hasSoloedTrack = tracks.some((t) => t.isSoloed);
 

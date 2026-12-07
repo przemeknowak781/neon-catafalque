@@ -1,23 +1,23 @@
 {
   "format": "neon-catafalque-preset",
   "version": 1,
-  "savedAt": "2026-12-07T18:25:36.986Z",
+  "savedAt": "2026-12-07T19:24:34.997Z",
   "theme": "The Quiet Queen",
   "bpm": 136,
   "masterVolume": 0.6,
   "instrumentParams": {
     "lead": {
-      "osc1Wave": "triangle",
-      "osc2Wave": "triangle",
+      "osc1Wave": "sine",
+      "osc2Wave": "sawtooth",
       "detune": 8,
       "subLevel": 0,
-      "noiseLevel": 0.002,
-      "cutoff": 2200,
-      "resonance": 0.8,
-      "filterEnvAmount": 0.05,
+      "noiseLevel": 0,
+      "cutoff": 2300,
+      "resonance": 0.7,
+      "filterEnvAmount": 0,
       "attack": 0.01,
-      "decay": 0.3,
-      "sustain": 0.85,
+      "decay": 0.2,
+      "sustain": 0.6,
       "release": 0.3,
       "filterAttack": 0.01,
       "filterDecay": 0.3,
@@ -26,29 +26,30 @@
       "glide": 0,
       "vibratoRate": 0,
       "vibratoDepth": 0,
-      "chorusMix": 0.85,
+      "chorusMix": 1,
       "drive": 0.03,
       "pan": 0,
-      "reverbSend": 0.45,
-      "delaySend": 0.3,
+      "reverbSend": 1,
+      "delaySend": 0.9,
       "phaserSend": 0,
       "unison": 2,
-      "unisonDetune": 10,
+      "unisonDetune": 18,
       "drift": 3,
+      "velocityToFilter": 0,
       "vibratoDelay": 0,
       "lfoToFilter": 0,
       "polyphony": 6,
       "lowCut": 300
     },
     "bass": {
-      "osc1Wave": "sawtooth",
+      "osc1Wave": "sine",
       "osc2Wave": "sawtooth",
-      "detune": 5,
-      "subLevel": 0.15,
+      "detune": 3,
+      "subLevel": 0,
       "noiseLevel": 0,
-      "cutoff": 340,
-      "resonance": 1,
-      "filterEnvAmount": 0.06,
+      "cutoff": 240,
+      "resonance": 2.2,
+      "filterEnvAmount": 0,
       "attack": 0.004,
       "decay": 0.3,
       "sustain": 0.9,
@@ -61,7 +62,7 @@
       "vibratoRate": 0,
       "vibratoDepth": 0,
       "chorusMix": 0,
-      "drive": 0.05,
+      "drive": 0,
       "pan": 0,
       "reverbSend": 0,
       "delaySend": 0,
@@ -75,12 +76,12 @@
       "detune": 8,
       "subLevel": 0,
       "noiseLevel": 0.003,
-      "cutoff": 1500,
-      "resonance": 0.8,
-      "filterEnvAmount": 0.15,
-      "attack": 0.008,
+      "cutoff": 5000,
+      "resonance": 0.7,
+      "filterEnvAmount": 0,
+      "attack": 0.012,
       "decay": 0.5,
-      "sustain": 0.75,
+      "sustain": 0.8,
       "release": 0.22,
       "filterAttack": 0.008,
       "filterDecay": 0.4,
@@ -97,6 +98,9 @@
       "flangerSend": 0,
       "unison": 2,
       "unisonDetune": 10,
+      "formantFreq": 1200,
+      "formantGain": 11,
+      "formantQ": 0.8,
       "lfoToFilter": 0,
       "phaserSend": 0,
       "polyphony": 8,
@@ -138,7 +142,7 @@
   },
   "globalFX": {
     "delayTime": 0.33,
-    "delayFeedback": 0.3,
+    "delayFeedback": 0.65,
     "reverbMix": 0.45,
     "width": 1,
     "lowShelf": 0,
@@ -152,16 +156,16 @@
     "flangerFeedback": 0.5,
     "delayDivision": 0.75,
     "delayPingPong": true,
-    "reverbSize": 2.6,
+    "reverbSize": 4,
     "reverbDamp": 0.5,
     "sidechain": 0.15,
     "sidechainRelease": 0.1,
     "chorusMix": 1,
-    "delayMix": 0.6,
-    "delayDamp": 2400,
+    "delayMix": 0.9,
+    "delayDamp": 3000,
     "reverbPreDelay": 0.03,
     "phaserDepth": 0.5,
-    "reverbLowCut": 250,
+    "reverbLowCut": 320,
     "lowMid": 0,
     "presence": 0,
     "bassMono": 150,
@@ -185,16 +189,119 @@
     "tapeTone": 0
   },
   "mixer": {
-    "lead": 0.2,
+    "lead": 0.085,
     "pluck": 0.36,
-    "pad": 0.09,
-    "bass": 0.58,
+    "pad": 0.123,
+    "bass": 0.3,
     "fx": 0.2,
     "hihat": 0.62,
     "snare": 0.33,
     "kick": 0.095
   },
-  "automation": [],
+  "automation": [
+    {
+      "step": 0,
+      "cutoff": {
+        "pad": 1
+      },
+      "noise": 0
+    },
+    {
+      "step": 128,
+      "cutoff": {
+        "pad": 0.3
+      }
+    },
+    {
+      "step": 252,
+      "cutoff": {
+        "pad": 1
+      }
+    },
+    {
+      "step": 252,
+      "noise": 0.45
+    },
+    {
+      "step": 322,
+      "noise": 0
+    },
+    {
+      "step": 572,
+      "noise": 0.45
+    },
+    {
+      "step": 642,
+      "noise": 0
+    },
+    {
+      "step": 892,
+      "noise": 0.45
+    },
+    {
+      "step": 962,
+      "noise": 0
+    },
+    {
+      "step": 1212,
+      "noise": 0.45
+    },
+    {
+      "step": 1282,
+      "noise": 0
+    },
+    {
+      "step": 1404,
+      "noise": 0.45
+    },
+    {
+      "step": 1474,
+      "noise": 0
+    },
+    {
+      "step": 1724,
+      "noise": 0.45
+    },
+    {
+      "step": 1794,
+      "noise": 0
+    },
+    {
+      "step": 2240,
+      "noise": 0.2
+    },
+    {
+      "step": 2496,
+      "noise": 0
+    },
+    {
+      "step": 2840,
+      "noise": 0.45,
+      "cutoff": {
+        "pad": 0.16
+      }
+    },
+    {
+      "step": 2912,
+      "noise": 0.2,
+      "cutoff": {
+        "pad": 0.4
+      }
+    },
+    {
+      "step": 2976,
+      "cutoff": {
+        "pad": 1
+      }
+    },
+    {
+      "step": 3040,
+      "noise": 0,
+      "cutoff": {
+        "pad": 1.5
+      }
+    }
+  ],
   "generator": {
     "key": "G#",
     "mode": "aeolian",

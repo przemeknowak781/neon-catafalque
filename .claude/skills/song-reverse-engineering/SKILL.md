@@ -185,6 +185,9 @@ python -I scripts/recording/consensus.py bp/stem_other.npz 4 1,5,49,53 0.5 --ran
   The model put one note of a falling line an octave up; the line then leapt
   and had holes, and was heard as a pause. Print the tracker's cells for the
   bar in several blocks and write what most of them agree on.
+- **When asked to silence a part, mute its track; do not delete it or set
+  its level to zero.** The notes and the level are work the user may want
+  back with one click.
 - **Do not regenerate what has been accepted.** When the user says a part is
   right, freeze its table. A new method is for the parts still wrong.
 - A synth standing for a voice needs a short release and little reverb, or
@@ -277,6 +280,30 @@ and render and close the gaps:
   against the octave (`subLevel`, oscillator waves, `cutoff`), and how much
   lower it is just after a kick (`sidechain`, `sidechainRelease`). Bright
   partials above a bass are often another part's.
+- **With stems, voice each part against its stem, one held note at a
+  time**: `timbre.py STEM.wav RENDER.wav BPM PHASE_STEM PHASE_RENDER
+  BAR.STEP-BAR.STEP ...` prints octave bands, partials, the envelope's
+  front, width and wander for both. Band balance over a whole stem hides a
+  wrong waveform: a bass that was a saw where the recording's is nearly a
+  sine had matching levels for eight versions. Render short while voicing
+  (`--bars 8 --only bass` takes seconds).
+- **The filter envelope's amount is in hertz**: it adds `filterEnvAmount` x
+  12000 to the cutoff. A patch with a cutoff of 340 and an amount of 0.06
+  stands at 630 Hz. For a sound whose brightness does not move, set it to 0.
+- **A band that stands out whatever the note is a formant**, not a cutoff:
+  list the stem's partials for three different notes; if the strong ones
+  sit at the same frequencies, open the lowpass and set `formantFreq`,
+  `formantGain`, `formantQ`.
+- **Echo and reverb are measured, too**: take a note whose pitch does not
+  return for a bar, filter its band, and print the level per sixteenth in
+  each channel, stem and render. Peaks that alternate between the channels
+  are a crossing echo and their spacing is its time; a level that only
+  falls slowly is reverb. Feedback above 0.64 used to run away (the loop's
+  filter had a resonant peak); if a render grows through a song, look there.
+- **Noise**: the 20th percentile of the level in 4-7, 7-10 and 10-16 kHz
+  over a bar is what sounds between the hits. If it is 10 dB higher in some
+  sections than in others, at one level through the bar, there is a bed of
+  noise: `noise` events in the song's tape list, matched band by band.
 - **Lead and pad**: harmonic levels of a note played alone give the waveform
   and the cutoff; mid against side gives the width (unison, chorus); the
   level of each layer and of each note of a figure, note by note, gives the
