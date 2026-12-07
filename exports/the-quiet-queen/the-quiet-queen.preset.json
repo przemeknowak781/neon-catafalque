@@ -1,7 +1,7 @@
 {
   "format": "neon-catafalque-preset",
   "version": 1,
-  "savedAt": "2026-12-07T18:25:36.986Z",
+  "savedAt": "2026-12-07T20:46:55.978Z",
   "theme": "The Quiet Queen",
   "bpm": 136,
   "masterVolume": 0.6,
@@ -27,10 +27,10 @@
       "vibratoRate": 0,
       "vibratoDepth": 0,
       "chorusMix": 0.85,
-      "drive": 0.03,
+      "drive": 0,
       "pan": 0,
-      "reverbSend": 0.45,
-      "delaySend": 0.3,
+      "reverbSend": 0.6,
+      "delaySend": 0.5,
       "phaserSend": 0,
       "unison": 2,
       "unisonDetune": 10,
@@ -41,14 +41,14 @@
       "lowCut": 300
     },
     "bass": {
-      "osc1Wave": "sawtooth",
+      "osc1Wave": "sine",
       "osc2Wave": "sawtooth",
-      "detune": 5,
-      "subLevel": 0.15,
+      "detune": 3,
+      "subLevel": 0,
       "noiseLevel": 0,
-      "cutoff": 340,
-      "resonance": 1,
-      "filterEnvAmount": 0.06,
+      "cutoff": 240,
+      "resonance": 2.2,
+      "filterEnvAmount": 0,
       "attack": 0.004,
       "decay": 0.3,
       "sustain": 0.9,
@@ -61,7 +61,7 @@
       "vibratoRate": 0,
       "vibratoDepth": 0,
       "chorusMix": 0,
-      "drive": 0.05,
+      "drive": 0,
       "pan": 0,
       "reverbSend": 0,
       "delaySend": 0,
@@ -74,13 +74,13 @@
       "osc2Wave": "sawtooth",
       "detune": 8,
       "subLevel": 0,
-      "noiseLevel": 0.003,
-      "cutoff": 1500,
-      "resonance": 0.8,
-      "filterEnvAmount": 0.15,
-      "attack": 0.008,
+      "noiseLevel": 0,
+      "cutoff": 1300,
+      "resonance": 3,
+      "filterEnvAmount": 0,
+      "attack": 0.012,
       "decay": 0.5,
-      "sustain": 0.75,
+      "sustain": 0.8,
       "release": 0.22,
       "filterAttack": 0.008,
       "filterDecay": 0.4,
@@ -138,7 +138,7 @@
   },
   "globalFX": {
     "delayTime": 0.33,
-    "delayFeedback": 0.3,
+    "delayFeedback": 0.5,
     "reverbMix": 0.45,
     "width": 1,
     "lowShelf": 0,
@@ -152,16 +152,16 @@
     "flangerFeedback": 0.5,
     "delayDivision": 0.75,
     "delayPingPong": true,
-    "reverbSize": 2.6,
+    "reverbSize": 3.2,
     "reverbDamp": 0.5,
     "sidechain": 0.15,
     "sidechainRelease": 0.1,
     "chorusMix": 1,
-    "delayMix": 0.6,
+    "delayMix": 0.7,
     "delayDamp": 2400,
     "reverbPreDelay": 0.03,
     "phaserDepth": 0.5,
-    "reverbLowCut": 250,
+    "reverbLowCut": 300,
     "lowMid": 0,
     "presence": 0,
     "bassMono": 150,
@@ -185,16 +185,59 @@
     "tapeTone": 0
   },
   "mixer": {
-    "lead": 0.2,
+    "lead": 0.13,
     "pluck": 0.36,
-    "pad": 0.09,
-    "bass": 0.58,
+    "pad": 0.137,
+    "bass": 0.3,
     "fx": 0.2,
     "hihat": 0.62,
     "snare": 0.33,
     "kick": 0.095
   },
-  "automation": [],
+  "automation": [
+    {
+      "step": 0,
+      "cutoff": {
+        "pad": 1
+      }
+    },
+    {
+      "step": 128,
+      "cutoff": {
+        "pad": 0.7
+      }
+    },
+    {
+      "step": 252,
+      "cutoff": {
+        "pad": 1
+      }
+    },
+    {
+      "step": 2840,
+      "cutoff": {
+        "pad": 0.6
+      }
+    },
+    {
+      "step": 2912,
+      "cutoff": {
+        "pad": 0.8
+      }
+    },
+    {
+      "step": 2976,
+      "cutoff": {
+        "pad": 1
+      }
+    },
+    {
+      "step": 3040,
+      "cutoff": {
+        "pad": 1.25
+      }
+    }
+  ],
   "generator": {
     "key": "G#",
     "mode": "aeolian",

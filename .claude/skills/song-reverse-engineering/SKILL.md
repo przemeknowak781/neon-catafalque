@@ -185,6 +185,10 @@ python -I scripts/recording/consensus.py bp/stem_other.npz 4 1,5,49,53 0.5 --ran
   The model put one note of a falling line an octave up; the line then leapt
   and had holes, and was heard as a pause. Print the tracker's cells for the
   bar in several blocks and write what most of them agree on.
+- **When asked to silence a part, mute its track; do not delete it or set
+  its level to zero.**
+- **When told to undo, undo all of it** (`git revert`), then bring back
+  only what you can defend one item at a time.
 - **Do not regenerate what has been accepted.** When the user says a part is
   right, freeze its table. A new method is for the parts still wrong.
 - A synth standing for a voice needs a short release and little reverb, or
@@ -277,6 +281,25 @@ and render and close the gaps:
   against the octave (`subLevel`, oscillator waves, `cutoff`), and how much
   lower it is just after a kick (`sidechain`, `sidechainRelease`). Bright
   partials above a bass are often another part's.
+- **With stems, set one held note of a part beside the same note of the
+  render**: `timbre.py STEM.wav RENDER.wav BPM PHASE_STEM PHASE_RENDER
+  BAR.STEP-BAR.STEP ...` (octave bands, partials, envelope front, width).
+  Render short while voicing (`--bars 8 --only bass` takes seconds).
+- **Trust it downwards, not upwards.** Where the render has partials the
+  stem lacks, remove them: a bass that was a saw where the stem is nearly a
+  sine had matching band balance for eight versions. Where the stem has
+  more above 1.5 kHz than the render, do not open a filter, add a saw or a
+  resonant band to reach it: that energy is also reverb, echo, other parts
+  and separation residue. A version that did was, to its author, buzzing
+  synths that are not in the song, and was reverted whole.
+- **The filter envelope's amount is in hertz**: it adds `filterEnvAmount` x
+  12000 to the cutoff. A cutoff of 340 with an amount of 0.06 stands at
+  630 Hz. For a sound whose brightness does not move, set it to 0.
+- **Noise in a production is rarely a hiss.** A higher floor in the top
+  octave in some sections is not a reason to lay a bed of noise under them.
+  When the user asks for noise, filters or effects, ask what they hear and
+  where, or add the smallest conventional thing (a burst on a section's
+  first beat, on a track they can mute) and say it is a guess.
 - **Lead and pad**: harmonic levels of a note played alone give the waveform
   and the cutoff; mid against side gives the width (unison, chorus); the
   level of each layer and of each note of a figure, note by note, gives the

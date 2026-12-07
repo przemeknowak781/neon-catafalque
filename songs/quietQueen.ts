@@ -128,9 +128,9 @@ const LEAD_LINE: Table = ([
 export const SYNTH_BLOCKS: readonly (readonly [Table, readonly (readonly [number, number])[]])[] = [
   // The low line in octaves: the intro, quieter under the first verse, and where the voice rests.
   [SYNTH_INTRO, [[1, 1], [5, 1], [9, 0.6], [13, 0.6], [49, 1], [53, 1], [113, 1], [117, 1]]],
-  [SYNTH_UNDER_LEAD, [[17, 1], [37, 1], [57, 1], [77, 1], [89, 1], [109, 1]]],
-  [SYNTH_FULL, [[141, 1], [145, 1], [149, 1], [153, 1]]],
-  [SYNTH_RETURN, [[179, 1], [183, 1], [187, 1], [191, 1]]],
+  [SYNTH_UNDER_LEAD, [[17, 0.73], [37, 0.73], [57, 0.73], [77, 0.73], [89, 0.73], [109, 0.73]]],
+  [SYNTH_FULL, [[141, 0.51], [145, 0.51], [149, 0.51], [153, 0.51]]],
+  [SYNTH_RETURN, [[179, 0.9], [183, 0.62], [187, 0.57], [191, 0.57]]],
 ];
 const hasKit = (b: number) => { const n = b + 1; return n <= 120 || (n >= 141 && n <= 160) || (n >= 179 && n <= 194); };
 
@@ -177,6 +177,9 @@ function buildNotes(): Record<'lead' | 'pluck' | 'pad' | 'bass', NoteEvent[]> {
   return { lead: lead.notes, pluck: voice.notes, pad: pad.notes, bass: bass.notes };
 }
 
+/** Bars (1-based) whose first beat carries a burst of noise. */
+export const NOISE_HITS = [17, 21, 37, 41, 57, 61, 77, 81, 89, 93, 109, 113, 141, 157, 179, 183, 191] as const;
+
 function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]> {
   const blank = (): SequencerStep[] => Array.from({ length: QUEEN_STEPS }, () => ({ active: false, velocity: 0 }));
   const kick = blank(), snare = blank(), hihat = blank(), fx = blank();
@@ -190,6 +193,11 @@ function buildDrums(): Record<'kick' | 'snare' | 'hihat' | 'fx', SequencerStep[]
   }
   // Bar 161: the downbeat, and then the kit is gone.
   hit(kick, bar(160), 1);
+  // Noise, as hits and not as a bed. Above 8 kHz the recording's floor
+  // between the drum strokes jumps 5 to 8 dB on the first beat of every
+  // lead block and of the verse after it, and is back within two beats: a
+  // burst of noise on the bar line. The FX track's hit is one.
+  for (const b of NOISE_HITS) hit(fx, bar(b - 1), b === 141 || b === 179 ? 1 : 0.8);
   return { kick, snare, hihat, fx };
 }
 
@@ -206,18 +214,39 @@ const TRACK_META: Record<TrackType, { name: string; color: string }> = {
 
 /** Track levels, set against the recording: see the README for both sides. */
 const QUEEN_LEVELS: Record<TrackType, number> = {
-  lead: 0.2, pluck: 0.36, pad: 0.09, bass: 0.58,
+  lead: 0.13, pluck: 0.36, pad: 0.137, bass: 0.3,
   fx: MIX_LEVELS.fx, hihat: MIX_LEVELS.hihat, snare: 0.33, kick: 0.095,
 };
 
-export const QUEEN_TAPE: readonly TapeAutomation[] = [];
+/**
+ * The low synth's filter, and nothing else: the stems show no sweep. Under
+ * the first verse the stem's centre of gravity falls from about 650 Hz to
+ * 450; where the song comes back at bar 179 the chords are at their darkest
+ * and open over the eight bars after, and a little further in the last four.
+ */
+const from = (barNumber: number, step = 0) => bar(barNumber - 1) + step;
+export const QUEEN_TAPE: readonly TapeAutomation[] = [
+  { step: 0, cutoff: { pad: 1 } },
+  { step: from(9), cutoff: { pad: 0.7 } },
+  { step: from(16, 12), cutoff: { pad: 1 } },
+  { step: from(178, 8), cutoff: { pad: 0.6 } },
+  { step: from(183), cutoff: { pad: 0.8 } },
+  { step: from(187), cutoff: { pad: 1 } },
+  { step: from(191), cutoff: { pad: 1.25 } },
+];
+
+/**
+ * The voice's line is written and kept, and muted: its author asked for it
+ * to be silent while the synths are voiced. Unmute the track to hear it.
+ */
+const MUTED = new Set<TrackType>(['pluck']);
 
 export function buildQueenTracks(): Track[] {
   const notes = buildNotes();
   const steps = buildDrums();
   const order: TrackType[] = ['lead', 'pluck', 'pad', 'bass', 'fx', 'hihat', 'snare', 'kick'];
   return order.map((id) => ({
-    id, ...TRACK_META[id], volume: QUEEN_LEVELS[id], isCollapsed: id === 'pad', isMuted: false, isSoloed: false,
+    id, ...TRACK_META[id], volume: QUEEN_LEVELS[id], isCollapsed: id === 'pad', isMuted: MUTED.has(id), isSoloed: false,
     ...(id in notes ? { notes: notes[id as keyof typeof notes] } : { steps: steps[id as keyof typeof steps] }),
   }));
 }

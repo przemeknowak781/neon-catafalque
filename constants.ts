@@ -272,7 +272,7 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
       attack: 0.01, decay: 0.3, sustain: 0.85, release: 0.3,
       filterAttack: 0.01, filterDecay: 0.3, filterSustain: 0.8, filterRelease: 0.3,
       glide: 0, vibratoRate: 0, vibratoDepth: 0, vibratoDelay: 0, lfoToFilter: 0,
-      chorusMix: 0.85, drive: 0.03, pan: 0, reverbSend: 0.45, delaySend: 0.3, phaserSend: 0,
+      chorusMix: 0.85, drive: 0, pan: 0, reverbSend: 0.6, delaySend: 0.5, phaserSend: 0,
       polyphony: 6, lowCut: 300,
     },
     // The Quiet Queen. A synth standing where a low voice sings alone: a
@@ -495,14 +495,18 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
     // bass, the sub oscillator almost off.
     'Queen Bass': {
       ...DEFAULT_BASS_PARAMS,
-      osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 5, drift: 1,
-      unison: 1, unisonDetune: 0, subLevel: 0.15, noiseLevel: 0,
-      // The bass stem is 36 dB down above 500 Hz: a lower filter and little drive.
-      cutoff: 340, resonance: 1, filterEnvAmount: 0.06,
+      // In the bass stem a held note is its fundamental, a second partial 8
+      // to 13 dB under it, a third 26 to 38 under: nearly a sine. The filter
+      // envelope is off because its amount adds hertz to the cutoff (12 kHz
+      // at 1): with 0.06 the filter stood at 630 Hz, not 340, and the bass
+      // was a bright saw, 25 dB over the stem in the octave above 350 Hz.
+      osc1Wave: 'sine', osc2Wave: 'sawtooth', detune: 3, drift: 1,
+      unison: 1, unisonDetune: 0, subLevel: 0, noiseLevel: 0,
+      cutoff: 240, resonance: 2.2, filterEnvAmount: 0,
       attack: 0.004, decay: 0.3, sustain: 0.9, release: 0.06,
       filterAttack: 0.004, filterDecay: 0.15, filterSustain: 0.4, filterRelease: 0.06,
       glide: 0, vibratoRate: 0, vibratoDepth: 0,
-      chorusMix: 0, drive: 0.05, pan: 0, reverbSend: 0, delaySend: 0,
+      chorusMix: 0, drive: 0, pan: 0, reverbSend: 0, delaySend: 0,
     },
         'Source Bass': {
       ...DEFAULT_BASS_PARAMS,
@@ -599,10 +603,17 @@ export const INSTRUMENT_PRESETS: Partial<Record<TrackType, Record<string, Instru
     // was, to the author, chopped up.
     'Queen Pad': {
       ...DEFAULT_PAD_PARAMS,
+      // Its author: there are no buzzing synths in this song. The filter
+      // envelope had been holding this filter near 2.8 kHz (its amount adds
+      // hertz), an open saw. The filter is now at 1.3 kHz and still, with
+      // enough resonance to lean on the band near 1 kHz where the stem's
+      // partials stand out, and above 1.4 kHz the sound is darker than the
+      // stem, on purpose. (A triangle in place of one saw was 8 to 10 dB
+      // short of the stem between 350 and 1400 Hz: muffled.)
       osc1Wave: 'sawtooth', osc2Wave: 'sawtooth', detune: 8,
-      unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0.003,
-      cutoff: 1500, resonance: 0.8, filterEnvAmount: 0.15,
-      attack: 0.008, decay: 0.5, sustain: 0.75, release: 0.22,
+      unison: 2, unisonDetune: 10, subLevel: 0, noiseLevel: 0,
+      cutoff: 1300, resonance: 3, filterEnvAmount: 0,
+      attack: 0.012, decay: 0.5, sustain: 0.8, release: 0.22,
       filterAttack: 0.008, filterDecay: 0.4, filterSustain: 0.7, filterRelease: 0.22,
       vibratoRate: 0.2, vibratoDepth: 0, lfoToFilter: 0,
       chorusMix: 0.8, drive: 0.04, pan: 0,
@@ -995,8 +1006,8 @@ export const SONG_PRESETS: readonly SongPreset[] = [
     note: 'Built for the transcription of Copperboots\' "The Quiet Queen" from what its recording shows: a lean bass with no sub, a dark line in fifths, a near-triangle lead, a dark kit without a hat, and a synth standing where the voice sings. Voiced against the separated stems. A darker, wider and quieter master than the other transcription\'s, as the recording is.',
     lead: 'Queen Lead', bass: 'Queen Bass', pad: 'Queen Pad', pluck: 'Queen Voice',
     fx: {
-      reverbMix: 0.45, reverbSize: 2.6, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 250,
-      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.3, delayMix: 0.6, delayDamp: 2400, delayPingPong: true,
+      reverbMix: 0.45, reverbSize: 3.2, reverbDamp: 0.5, reverbPreDelay: 0.03, reverbLowCut: 300,
+      delayTime: 0.33, delayDivision: 0.75, delayFeedback: 0.5, delayMix: 0.7, delayDamp: 2400, delayPingPong: true,
       chorusMix: 1, phaserMix: 0, flangerMix: 0,
       sidechain: 0.15, sidechainRelease: 0.1,
       width: 1.0, lowShelf: 0, lowMid: 0, presence: 0, airShelf: 1, glue: 0.4, masterDrive: 0.2,
